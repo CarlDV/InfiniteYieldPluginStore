@@ -1,8 +1,53 @@
 {
   "version": "1.0",
-  "updated_at": "2026-11-24T07:10:10.022344+00:00",
-  "total": 596,
+  "updated_at": "2026-11-30T14:53:34.700062+00:00",
+  "total": 599,
   "plugins": [
+    {
+      "id": "1576966412294029362",
+      "name": "WelderEx",
+      "author": "aomea45",
+      "date": "2026-11-30T14:21:31.310000+00:00",
+      "files": [
+        {
+          "filename": "WelderEx.iy",
+          "url": "plugins/1576966412294029362/WelderEx.iy",
+          "size": 121522,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1575650506066493532",
+      "name": "IY_AI",
+      "author": "ts2021",
+      "date": "2026-11-26T23:12:34.817000+00:00",
+      "files": [
+        {
+          "filename": "IY_AI.iy",
+          "url": "plugins/1575650506066493532/IY_AI.iy",
+          "size": 14005,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1575604880675184813",
+      "name": "MorseCode",
+      "author": "ts2021",
+      "date": "2026-11-26T20:11:16.876000+00:00",
+      "files": [
+        {
+          "filename": "MorseCode.iy",
+          "url": "plugins/1575604880675184813/MorseCode.iy",
+          "size": 2492,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1574678453867905166",
       "name": "GearMenu",
@@ -1255,7 +1300,7 @@
     {
       "id": "1502228536537124927",
       "name": "sayfact",
-      "author": "luri",
+      "author": "mia",
       "date": "2026-05-08T08:39:53.167000+00:00",
       "files": [
         {
@@ -1270,7 +1315,7 @@
     {
       "id": "1500828781567545495",
       "name": "IYAI",
-      "author": "luri",
+      "author": "mia",
       "date": "2026-05-04T11:57:45.576000+00:00",
       "files": [
         {
@@ -2625,7 +2670,7 @@
     {
       "id": "1345133603377512564",
       "name": "MusicTimeML",
-      "author": "! Симо́н | ᕕ( ᐛ )ᕗ",
+      "author": "simmon8800",
       "date": "2025-02-28T20:40:42.419000+00:00",
       "files": [
         {
@@ -6540,7 +6585,7 @@
     {
       "id": "729894584263639051",
       "name": "Ninja_Legends_Best_Free_Hack",
-      "author": "mdlk05",
+      "author": "mdlk",
       "date": "2020-07-07T03:00:29.674000+00:00",
       "files": [
         {

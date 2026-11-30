@@ -1,8 +1,86 @@
 {
-  "scraped_at": "2026-11-24T07:10:10.006792+00:00",
+  "scraped_at": "2026-11-30T14:53:34.688034+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 596,
+  "total_plugins": 599,
   "plugins": [
+    {
+      "id": "1576966412294029362",
+      "name": "WelderEx",
+      "description": "# WelderEx — (and glue)\n\n\nexperimental based off the first Welder published by deerius before Welder v2 which i've noticed less delayed and more precise at least in my case.\n\nAnd glue eveloped mostly as a separate plugin before getting merged into this one.\n\nmulti account is highly recommended to test this plugin\n\n```text\nCommand List:\n;weld [plr] [coords/preset]\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;wfx\n-(orbit/spin/float) (recomendation: wfx set spin fan 20)\n\n;glue [plr/jump/arm]\n\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n-[plr] to set an specific character to glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\nGUI with some instructions\n```\n\ntested maninly in r6 experiences collisions enabled (no collision experiences might have conflict with some features in this version like parasite rule or glue)",
+      "author": {
+        "name": "aomea45",
+        "username": "aomea45",
+        "avatar": "https://cdn.discordapp.com/avatars/1336449559764799488/e0e5334d4b3159400856e107b73273cb.png?size=1024"
+      },
+      "date": "2026-11-30T14:21:31.310000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1576966412294029362",
+      "files": [
+        {
+          "filename": "WelderEx.iy",
+          "url": "plugins/1576966412294029362/WelderEx.iy",
+          "size": 121522,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [
+        "text\nCommand List:\n;weld [plr] [coords/preset]\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;wfx\n-(orbit/spin/float) (recomendation: wfx set spin fan 20)\n\n;glue [plr/jump/arm]\n\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n-[plr] to set an specific character to glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\nGUI with some instructions"
+      ],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1575650506066493532",
+      "name": "IY_AI",
+      "description": "# infinite yield AI clanker helper\n\n\"gemini, don't mess up the conversion from pr to plugin\"\n\n\ncmds:\n```\n;ai (prompt)\ntalk to ai\n\n;apikey (key)\nsets the api key so the ai can actually respond (groq is preferred if you have no money)\n\n;aimodel (model)\nSets the ai model\n\n;aiprovider (provider)\nsets the ai provider so it knows which api to use\n\n;maxtokens (tokens)\nThe maximum number of tokens to use for a response. More = longer\n```",
+      "author": {
+        "name": "ts2021",
+        "username": "ts2021",
+        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+      },
+      "date": "2026-11-26T23:12:34.817000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1575650506066493532",
+      "files": [
+        {
+          "filename": "IY_AI.iy",
+          "url": "plugins/1575650506066493532/IY_AI.iy",
+          "size": 14005,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [
+        ";ai (prompt)\ntalk to ai\n\n;apikey (key)\nsets the api key so the ai can actually respond (groq is preferred if you have no money)\n\n;aimodel (model)\nSets the ai model\n\n;aiprovider (provider)\nsets the ai provider so it knows which api to use\n\n;maxtokens (tokens)\nThe maximum number of tokens to use for a response. More = longer"
+      ],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1575604880675184813",
+      "name": "MorseCode",
+      "description": "# morse code\n\ncmds\n```\n;morsechat (msg)\nsend a normal message as morse\n\n;unmorse (msg)\ndecodes a morse message you enter\n\n\"claude, make no mistakes\"\n```\n\n#545 plugin version",
+      "author": {
+        "name": "ts2021",
+        "username": "ts2021",
+        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+      },
+      "date": "2026-11-26T20:11:16.876000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1575604880675184813",
+      "files": [
+        {
+          "filename": "MorseCode.iy",
+          "url": "plugins/1575604880675184813/MorseCode.iy",
+          "size": 2492,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [
+        ";morsechat (msg)\nsend a normal message as morse\n\n;unmorse (msg)\ndecodes a morse message you enter\n\n\"claude, make no mistakes\""
+      ],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
     {
       "id": "1574678453867905166",
       "name": "GearMenu",
@@ -897,7 +975,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-08-31T07:40:06.532000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1543888097643864127",
@@ -923,7 +1001,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-08-20T11:07:23.227000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1539953994401714296",
@@ -1211,7 +1289,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-07-21T20:20:27.112000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1529221541735170170",
@@ -1705,7 +1783,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-06-03T10:24:08.594000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1511676858205474866",
@@ -1973,9 +2051,9 @@
       "name": "sayfact",
       "description": "# sayfact\nOriginally from https://discord.com/channels/503045718102114305/551846012310782014/1493008413389619240 but sends the fact to the Roblox game in default channel",
       "author": {
-        "name": "luri",
-        "username": "urluri",
-        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/1a5a90947ab85c1d38d50c5239235946.png?size=1024"
+        "name": "mia",
+        "username": "blepmia",
+        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/cd642fa275be1305f174fe0e236b6eb3.png?size=1024"
       },
       "date": "2026-05-08T08:39:53.167000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1502228536537124927",
@@ -1999,9 +2077,9 @@
       "name": "IYAI",
       "description": "# IYAI\n-# Made by urluri\n\nAn AI assistant plugin for Infinite Yield. Talk to it in plain English and it'll inspect instances, read properties, run code, and modify the game world using live data from your session.\n\n## Commands\n`;ai` (alias: `;iyai`)\nOpens or closes the IYAI window.\n\n**Tested on Xeno, Madium, Delta, Velocity, Potassium, Volt**\n\n## If you have any questions, feel free to dm <@640556322194063434>\n\n<https://github.com/imluri/IYAI>\nhttps://cdn.discordapp.com/attachments/1246327044715970611/1508584205339332730/2026-05-26_05-32-26.mp4?ex=6a161206&is=6a14c086&hm=72bf5c270f083dfe44ff4a81155181578c2496a6a5691941a02515e181d0680e&",
       "author": {
-        "name": "luri",
-        "username": "urluri",
-        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/1a5a90947ab85c1d38d50c5239235946.png?size=1024"
+        "name": "mia",
+        "username": "blepmia",
+        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/cd642fa275be1305f174fe0e236b6eb3.png?size=1024"
       },
       "date": "2026-05-04T11:57:45.576000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1500828781567545495",
@@ -2052,7 +2130,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-24T20:49:21.041000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1497338682187710485",
@@ -2102,7 +2180,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-16T19:06:40.673000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1494413740807028747",
@@ -2126,7 +2204,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-16T07:22:43.131000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1494236583715409960",
@@ -2150,7 +2228,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-16T07:18:17.837000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1494235470991851620",
@@ -2304,7 +2382,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-11T18:24:25.467000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1492591168054100190",
@@ -2328,7 +2406,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-11T07:38:54.339000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1492428717929267231",
@@ -2456,7 +2534,7 @@
       "author": {
         "name": "Agent666_0",
         "username": "agent6660",
-        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/99e350877cff884fea44e77c1a459d42.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
       },
       "date": "2026-04-06T12:11:00.496000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1490685255466877070",
@@ -3391,7 +3469,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0fb0b47ed28f8a57ff0454b656c5fe86.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
       },
       "date": "2025-11-19T14:39:50.620000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440713185668890714",
@@ -3415,7 +3493,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0fb0b47ed28f8a57ff0454b656c5fe86.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
       },
       "date": "2025-11-19T12:24:35.056000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440679146526343312",
@@ -3465,7 +3543,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0fb0b47ed28f8a57ff0454b656c5fe86.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
       },
       "date": "2025-11-02T06:01:29.844000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434422145844514886",
@@ -3542,7 +3620,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0fb0b47ed28f8a57ff0454b656c5fe86.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
       },
       "date": "2025-11-01T13:31:14.811000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434172941133680670",
@@ -3628,7 +3706,7 @@
       "author": {
         "name": "Akgazi",
         "username": "akgazii",
-        "avatar": "https://cdn.discordapp.com/avatars/705667947900960778/40456bbae13aeda77d4f6525ac7d4cd9.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/705667947900960778/6aaf3fba1d9f888a103f61429305d981.png?size=1024"
       },
       "date": "2025-10-25T19:30:56.914000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1431726747975684248",
@@ -4326,9 +4404,9 @@
       "name": "MusicTimeML",
       "description": "# MusicTimeML.IY\n## Карманный плеер\nThis plugin is a copy of another plugin https://discord.com/channels/503045718102114305/551846012310782014/1281020902712016896 with a lot of additions. First: pausemusic - Pauses the currently playing audio. indefinitely. Second: shutupgame - does the maximum to turn off game sounds (may freez).\n-# Этот плагин это копия другого плагина с большим количеством дополнений. Первое: pausemusic - Ставит играющую аудио на паузу (и на оборот). Второе: shutupgame - делает максимум, чтобы выключить игровые звуки (может фризить).\n\nI will also note that this plugin is the first (I blushed the least others have not found) that has several languages ​​(that is why there is also a barely noticeable text under the text)\n-# Также подмечу что этот плагин первый (я покрасней мерее других не нашёл) который имеет несколько языков (именно по этому под текстом есть ещё малозаметный текст)\n\nThe main reason for creating this plugin is to try to make it multilingual. This is my first project on LUA, so it is better to ask others for support LOL.\n-# Основная причина создания этого плагина - попробовать сделать мультиязычность. Это мой первый проект на LUA, так что за поддержкой лучше обратиться к другим ЛОЛ.\n\nDemo + file:\nДемонстрация + файл:",
       "author": {
-        "name": "! Симо́н | ᕕ( ᐛ )ᕗ",
+        "name": "simmon8800",
         "username": "simmon8800",
-        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/30c56ed17ceab4e7f01e12ef3c5be89b.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/9480834a7235799c03c7f51be3d96b53.png?size=1024"
       },
       "date": "2025-02-28T20:40:42.419000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1345133603377512564",
@@ -4802,7 +4880,7 @@
       "author": {
         "name": "Mountain",
         "username": "lordofmountain",
-        "avatar": "https://cdn.discordapp.com/avatars/1212781365259403326/0e08064747af93f6b0da03a5037fe456.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1212781365259403326/5288a89951a5ef059379f9564dc8bc30.png?size=1024"
       },
       "date": "2024-08-05T17:02:41.511000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1270064449893564588",
@@ -4832,7 +4910,7 @@
       "author": {
         "name": "Mountain",
         "username": "lordofmountain",
-        "avatar": "https://cdn.discordapp.com/avatars/1212781365259403326/0e08064747af93f6b0da03a5037fe456.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1212781365259403326/5288a89951a5ef059379f9564dc8bc30.png?size=1024"
       },
       "date": "2024-08-05T14:50:33.411000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1270031197032157256",
@@ -5070,7 +5148,7 @@
       "author": {
         "name": "👾Seal_bluescreen👾",
         "username": "grizlik_bluescreen",
-        "avatar": "https://cdn.discordapp.com/avatars/973104660095324160/9332b850dfadca20cebd21080fc97712.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/973104660095324160/3fb9f92fad21bc5cdd45e71fb623c78f.png?size=1024"
       },
       "date": "2023-09-23T06:09:29.586000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1155023113650708541",
@@ -5094,7 +5172,7 @@
       "author": {
         "name": "drakotried",
         "username": "drakotried",
-        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/cc4d891c2ac8cd26e52f56360e9e60b3.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/8497cafdf1dfc866a6304256fd6f45cd.png?size=1024"
       },
       "date": "2023-09-19T04:39:28.965000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1153550910342037534",
@@ -6826,7 +6904,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b068272&is=6b0530f2&hm=26e06d21fd3d77fd64c775822b0cbf0bbe61870aab5b65f9b995f053ed948885&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0e6b72&is=6b0d19f2&hm=04d75618dce6fc82db3053303ab63bdbfbff7b336101be9fdf2af96c1de4ff88&"
           },
           "image": null,
           "video": null
@@ -6840,7 +6918,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b068289&is=6b053109&hm=35ad5feebf4a2e6bc4f74511679717eb197f9d76f6ada37c1224746c417ea32a&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0e6b89&is=6b0d1a09&hm=a1fa7a51e1f60646ea2fd58013bbe53967b9e6c185fecec13ba902865643851d&"
           },
           "image": null,
           "video": null
@@ -7703,7 +7781,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b068272&is=6b0530f2&hm=26e06d21fd3d77fd64c775822b0cbf0bbe61870aab5b65f9b995f053ed948885&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0e6b72&is=6b0d19f2&hm=04d75618dce6fc82db3053303ab63bdbfbff7b336101be9fdf2af96c1de4ff88&"
           },
           "image": null,
           "video": null
@@ -7717,7 +7795,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b068289&is=6b053109&hm=35ad5feebf4a2e6bc4f74511679717eb197f9d76f6ada37c1224746c417ea32a&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0e6b89&is=6b0d1a09&hm=a1fa7a51e1f60646ea2fd58013bbe53967b9e6c185fecec13ba902865643851d&"
           },
           "image": null,
           "video": null
@@ -9090,7 +9168,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b065425&is=6b0502a5&hm=c0d9a4cd71b9dc5cf7d0042f821dd9a9e37188f9d3bb9314b8bdbd781e363be0&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b0e3d25&is=6b0ceba5&hm=3969705bfbf5582c4597d115063076452a6fd47ad9ca3aef8329e79fe74152bd&"
           },
           "image": null,
           "video": null
@@ -11161,9 +11239,9 @@
       "name": "Ninja_Legends_Best_Free_Hack",
       "description": "Hello ,i created for you the best free hack of ninja legends it is imperatively necessary to have a level 7 executor you give me your opinions if you want",
       "author": {
-        "name": "mdlk05",
+        "name": "mdlk",
         "username": "mdlk05",
-        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/59335983e04d88a650f85bbe06efcd94.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/02c9c20647ebdfca781ad2933ce8f18e.png?size=1024"
       },
       "date": "2020-07-07T03:00:29.674000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/729894584263639051",
@@ -11807,7 +11885,7 @@
       "author": {
         "name": "smoothbean",
         "username": "wowbean",
-        "avatar": "https://cdn.discordapp.com/avatars/630879611148042295/d0981b3c87f5dcab5f78bf44e1c8422d.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/630879611148042295/0ea6fe96528c35fd3b4d885da9e6a9de.png?size=1024"
       },
       "date": "2020-06-19T21:32:00.903000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/723651325971136652",
@@ -14321,8 +14399,8 @@
       "description": "ye",
       "author": {
         "name": "Narwal",
-        "username": "euphoria7910",
-        "avatar": "https://cdn.discordapp.com/avatars/509515059127386132/fee02ef8d0221b6358a9aedae0119be4.png?size=1024"
+        "username": "not_narwal",
+        "avatar": "https://cdn.discordapp.com/avatars/509515059127386132/43f4e5f57e0f78111fd5733e682edbf2.png?size=1024"
       },
       "date": "2020-02-03T20:53:53.882000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/673994595922739221",
