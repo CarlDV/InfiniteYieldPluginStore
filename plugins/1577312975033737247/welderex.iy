@@ -1,0 +1,39 @@
+-- WelderEx Auto-Updating Infinite Yield Plugin Loader
+local REMOTE_URL = "https://raw.githubusercontent.com/elcemhm1962-lgtm/welderex/main/welderex.iy"
+
+local ok, source = pcall(function()
+	return game:HttpGet(REMOTE_URL)
+end)
+
+if not ok or type(source) ~= "string" or source == "" or source:sub(1, 14) == "404: Not Found" then
+	if notify then
+		notify("WelderEx", "Failed.")
+	end
+	return {
+		["PluginName"] = "WelderEx",
+		["PluginDescription"] = "Failed to load.",
+		["Commands"] = {},
+	}
+end
+
+local chunk, compileErr = loadstring(source)
+if not chunk then
+	warn("[WelderEx] Compile error: " .. tostring(compileErr))
+	return {
+		["PluginName"] = "WelderEx (Error)",
+		["PluginDescription"] = "Syntax error in plugin.",
+		["Commands"] = {},
+	}
+end
+
+local execOk, pluginTable = pcall(chunk)
+if not execOk or type(pluginTable) ~= "table" then
+	warn("[WelderEx] Runtime error: " .. tostring(pluginTable))
+	return {
+		["PluginName"] = "WelderEx (Error)",
+		["PluginDescription"] = "Syntax error in plugin.",
+		["Commands"] = {},
+	}
+end
+
+return pluginTable

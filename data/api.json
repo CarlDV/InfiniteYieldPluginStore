@@ -1,18 +1,18 @@
 {
   "version": "1.0",
-  "updated_at": "2026-11-30T14:53:34.700062+00:00",
+  "updated_at": "2026-12-01T13:37:26.206827+00:00",
   "total": 599,
   "plugins": [
     {
-      "id": "1576966412294029362",
-      "name": "WelderEx",
+      "id": "1577312975033737247",
+      "name": "welderex",
       "author": "aomea45",
-      "date": "2026-11-30T14:21:31.310000+00:00",
+      "date": "2026-12-01T13:18:38.306000+00:00",
       "files": [
         {
-          "filename": "WelderEx.iy",
-          "url": "plugins/1576966412294029362/WelderEx.iy",
-          "size": 121522,
+          "filename": "welderex.iy",
+          "url": "plugins/1577312975033737247/welderex.iy",
+          "size": 1054,
           "is_plugin": true
         }
       ],

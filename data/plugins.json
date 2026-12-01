@@ -1,31 +1,33 @@
 {
-  "scraped_at": "2026-11-30T14:53:34.688034+00:00",
+  "scraped_at": "2026-12-01T13:37:26.184955+00:00",
   "channel_id": "551846012310782014",
   "total_plugins": 599,
   "plugins": [
     {
-      "id": "1576966412294029362",
-      "name": "WelderEx",
-      "description": "# WelderEx — (and glue)\n\n\nexperimental based off the first Welder published by deerius before Welder v2 which i've noticed less delayed and more precise at least in my case.\n\nAnd glue eveloped mostly as a separate plugin before getting merged into this one.\n\nmulti account is highly recommended to test this plugin\n\n```text\nCommand List:\n;weld [plr] [coords/preset]\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;wfx\n-(orbit/spin/float) (recomendation: wfx set spin fan 20)\n\n;glue [plr/jump/arm]\n\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n-[plr] to set an specific character to glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\nGUI with some instructions\n```\n\ntested maninly in r6 experiences collisions enabled (no collision experiences might have conflict with some features in this version like parasite rule or glue)",
+      "id": "1577312975033737247",
+      "name": "welderex",
+      "description": "# WelderEx \n\n\nexperimental based off the first Welder published by deerius before Welder v2 which i've noticed less delayed and more precise at least in my case.\n\nglue might have some conflicts with other welder commands (also welder based).\n\nmulti account is highly recommended to test this plugin\n\n```text\nCommand List:\n;weld [plr] [coords/preset]\n-weld\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;weldrejoin\n-rejoin and reweld\n\n;collideguard\n-collisions while weld\n└ this is for not to kinda unweld when another character places where clientside self character is located in collision enabled experiences(default values are recommended) \n\n;wfx\n-(orbit/spin/float)\n\n;glue [plr/jump/arm]\n-glue\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n\n-[plr] to set an specific character to allow glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\n-gui with some instructions\n```\n\ntested maninly in r6 experiences collisions enabled (no collision experiences might have conflict with some features in this version like parasite rule or glue)\n\n\n**This plugin loads from GitHub**\n\nhttps://raw.githubusercontent.com/elcemhm1962-lgtm/welderex/main/welderex.iy",
       "author": {
         "name": "aomea45",
         "username": "aomea45",
         "avatar": "https://cdn.discordapp.com/avatars/1336449559764799488/e0e5334d4b3159400856e107b73273cb.png?size=1024"
       },
-      "date": "2026-11-30T14:21:31.310000+00:00",
-      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1576966412294029362",
+      "date": "2026-12-01T13:18:38.306000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1577312975033737247",
       "files": [
         {
-          "filename": "WelderEx.iy",
-          "url": "plugins/1576966412294029362/WelderEx.iy",
-          "size": 121522,
+          "filename": "welderex.iy",
+          "url": "plugins/1577312975033737247/welderex.iy",
+          "size": 1054,
           "is_plugin": true
         }
       ],
       "code_blocks": [
-        "text\nCommand List:\n;weld [plr] [coords/preset]\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;wfx\n-(orbit/spin/float) (recomendation: wfx set spin fan 20)\n\n;glue [plr/jump/arm]\n\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n-[plr] to set an specific character to glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\nGUI with some instructions"
+        "text\nCommand List:\n;weld [plr] [coords/preset]\n-weld\n\n;reweld [plr]\nre-attach (might not remember fx presets in this version)\n\n;unweld\n-unweld\n\n;wpreset \n-load, save, or copy poses\n\n;woffset\n-position & rotation\n\n;wpart [part]\n-weld to a specific part\n\n;wanim\n-set and modications for anims while welded (such as freeze at certain moment)\n\n;wrule\n-behaviors\n\n;weldrejoin\n-rejoin and reweld\n\n;collideguard\n-collisions while weld\n└ this is for not to kinda unweld when another character places where clientside self character is located in collision enabled experiences(default values are recommended) \n\n;wfx\n-(orbit/spin/float)\n\n;glue [plr/jump/arm]\n-glue\n(i'd recommend to not use any at first testing and just use ;glue then approach to a character or wait till one touchs you)\n\n\n-[plr] to set an specific character to allow glue\n-[jump] to unglue if the objective jumps (glue still active)\n-[arm] to only glue to arms (like if were grabbing your character)\n\n;unglue\n-unglue\n\n;wguide\n-gui with some instructions"
       ],
-      "links": [],
+      "links": [
+        "https://raw.githubusercontent.com/elcemhm1962-lgtm/welderex/main/welderex.iy"
+      ],
       "embeds": [],
       "loadstring_urls": []
     },
@@ -3469,7 +3471,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
       },
       "date": "2025-11-19T14:39:50.620000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440713185668890714",
@@ -3493,7 +3495,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
       },
       "date": "2025-11-19T12:24:35.056000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440679146526343312",
@@ -3543,7 +3545,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
       },
       "date": "2025-11-02T06:01:29.844000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434422145844514886",
@@ -3620,7 +3622,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/3b7de5754e7432b5f8a230eb78bf8efc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
       },
       "date": "2025-11-01T13:31:14.811000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434172941133680670",
@@ -6904,7 +6906,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0e6b72&is=6b0d19f2&hm=04d75618dce6fc82db3053303ab63bdbfbff7b336101be9fdf2af96c1de4ff88&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0fbcf2&is=6b0e6b72&hm=f62e46df8885db233a913d4700c6d3702529fd4c3ea10328f4d87e9ba0139746&"
           },
           "image": null,
           "video": null
@@ -6918,7 +6920,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0e6b89&is=6b0d1a09&hm=a1fa7a51e1f60646ea2fd58013bbe53967b9e6c185fecec13ba902865643851d&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0fbd09&is=6b0e6b89&hm=208080fc397ab0e48b89b4b3d0e93e3f97009a6c9922b8f8c562d7c8805f0a9c&"
           },
           "image": null,
           "video": null
@@ -7781,7 +7783,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0e6b72&is=6b0d19f2&hm=04d75618dce6fc82db3053303ab63bdbfbff7b336101be9fdf2af96c1de4ff88&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0fbcf2&is=6b0e6b72&hm=f62e46df8885db233a913d4700c6d3702529fd4c3ea10328f4d87e9ba0139746&"
           },
           "image": null,
           "video": null
@@ -7795,7 +7797,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0e6b89&is=6b0d1a09&hm=a1fa7a51e1f60646ea2fd58013bbe53967b9e6c185fecec13ba902865643851d&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0fbd09&is=6b0e6b89&hm=208080fc397ab0e48b89b4b3d0e93e3f97009a6c9922b8f8c562d7c8805f0a9c&"
           },
           "image": null,
           "video": null
@@ -9168,7 +9170,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b0e3d25&is=6b0ceba5&hm=3969705bfbf5582c4597d115063076452a6fd47ad9ca3aef8329e79fe74152bd&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b0f8ea5&is=6b0e3d25&hm=398e399fc4061092941017b3ef03fa942e0e38963605053e13c47deb8b4dc071&"
           },
           "image": null,
           "video": null
@@ -10534,7 +10536,7 @@
       "author": {
         "name": "evelyn",
         "username": "evelxyzn",
-        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/2f5a5c87c48384e11856c99eff599faf.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
       "date": "2020-08-19T01:26:34.097000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/745453625161285802",
@@ -10610,7 +10612,7 @@
       "author": {
         "name": "evelyn",
         "username": "evelxyzn",
-        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/2f5a5c87c48384e11856c99eff599faf.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
       "date": "2020-08-13T09:03:36.878000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/743394317447462933",
@@ -10636,7 +10638,7 @@
       "author": {
         "name": "evelyn",
         "username": "evelxyzn",
-        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/2f5a5c87c48384e11856c99eff599faf.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
       "date": "2020-08-13T02:07:23.484000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/743289571441377390",
@@ -11089,7 +11091,7 @@
       "author": {
         "name": "evelyn",
         "username": "evelxyzn",
-        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/2f5a5c87c48384e11856c99eff599faf.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
       "date": "2020-07-18T08:28:55.627000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/733963503542468618",
@@ -13107,7 +13109,7 @@
       "author": {
         "name": "evelyn",
         "username": "evelxyzn",
-        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/2f5a5c87c48384e11856c99eff599faf.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
       "date": "2020-04-23T22:55:33.851000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/703016243459915826",
