@@ -1,8 +1,23 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-01T13:37:26.206827+00:00",
-  "total": 599,
+  "updated_at": "2026-12-03T11:34:45.915440+00:00",
+  "total": 600,
   "plugins": [
+    {
+      "id": "1577925534841569321",
+      "name": "IYCoverUp",
+      "author": "totallyuhhh",
+      "date": "2026-12-03T05:52:43.945000+00:00",
+      "files": [
+        {
+          "filename": "IYCoverUp.iy",
+          "url": "plugins/1577925534841569321/IYCoverUp.iy",
+          "size": 321,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1577312975033737247",
       "name": "welderex",
@@ -1300,7 +1315,7 @@
     {
       "id": "1502228536537124927",
       "name": "sayfact",
-      "author": "mia",
+      "author": "luri",
       "date": "2026-05-08T08:39:53.167000+00:00",
       "files": [
         {
@@ -1315,7 +1330,7 @@
     {
       "id": "1500828781567545495",
       "name": "IYAI",
-      "author": "mia",
+      "author": "luri",
       "date": "2026-05-04T11:57:45.576000+00:00",
       "files": [
         {
@@ -3474,7 +3489,7 @@
     {
       "id": "1071697250054578177",
       "name": "yttd",
-      "author": "Neon Gucci Tracksuit",
+      "author": "Sleep Paralysis Polly",
       "date": "2023-02-05T07:42:15.585000+00:00",
       "files": [
         {
@@ -3594,7 +3609,7 @@
     {
       "id": "1054574569312239696",
       "name": "coinflip",
-      "author": "Neon Gucci Tracksuit",
+      "author": "Sleep Paralysis Polly",
       "date": "2022-12-20T01:42:50.372000+00:00",
       "files": [
         {
@@ -6172,7 +6187,7 @@
     {
       "id": "745453625161285802",
       "name": "CamMaker",
-      "author": "evelyn",
+      "author": "ev",
       "date": "2020-08-19T01:26:34.097000+00:00",
       "files": [
         {
@@ -6219,7 +6234,7 @@
     {
       "id": "743394317447462933",
       "name": "CamMaker",
-      "author": "evelyn",
+      "author": "ev",
       "date": "2020-08-13T09:03:36.878000+00:00",
       "files": [
         {
@@ -6234,7 +6249,7 @@
     {
       "id": "743289571441377390",
       "name": "CamMaker",
-      "author": "evelyn",
+      "author": "ev",
       "date": "2020-08-13T02:07:23.484000+00:00",
       "files": [
         {
@@ -6493,7 +6508,7 @@
     {
       "id": "733963503542468618",
       "name": "ESCMDS",
-      "author": "evelyn",
+      "author": "ev",
       "date": "2020-07-18T08:28:55.627000+00:00",
       "files": [
         {
@@ -7634,7 +7649,7 @@
     {
       "id": "703016243459915826",
       "name": "login_alertsiy",
-      "author": "evelyn",
+      "author": "ev",
       "date": "2020-04-23T22:55:33.851000+00:00",
       "files": [
         {

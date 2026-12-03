@@ -1,0 +1,14 @@
+for _, v in pairs(PARENT:GetDescendants()) do   
+    if v:IsA("TextButton") and v.Text == "IY" then   
+      v.Text = ""
+    end
+end
+    
+local Plugin = {
+	   ["PluginName"] = "IY Cover Up",
+	   ["PluginDescription"] = 'Hides your lil circle that says IY (pair with "hideiy")',
+    ["Commands"] = {
+    }
+}
+
+return Plugin

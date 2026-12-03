@@ -1,8 +1,32 @@
 {
-  "scraped_at": "2026-12-01T13:37:26.184955+00:00",
+  "scraped_at": "2026-12-03T11:34:45.902092+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 599,
+  "total_plugins": 600,
   "plugins": [
+    {
+      "id": "1577925534841569321",
+      "name": "IYCoverUp",
+      "description": "# IY Cover Up\nHides your lil circle that says IY (pair with \"hideiy\")\n-# for evil cheated speedruns worlld record",
+      "author": {
+        "name": "totallyuhhh",
+        "username": "totallyuhhh",
+        "avatar": "https://cdn.discordapp.com/avatars/1261646599323521037/38f0ecbae4be464fcbcbfcc5df5f519c.png?size=1024"
+      },
+      "date": "2026-12-03T05:52:43.945000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1577925534841569321",
+      "files": [
+        {
+          "filename": "IYCoverUp.iy",
+          "url": "plugins/1577925534841569321/IYCoverUp.iy",
+          "size": 321,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
     {
       "id": "1577312975033737247",
       "name": "welderex",
@@ -2053,9 +2077,9 @@
       "name": "sayfact",
       "description": "# sayfact\nOriginally from https://discord.com/channels/503045718102114305/551846012310782014/1493008413389619240 but sends the fact to the Roblox game in default channel",
       "author": {
-        "name": "mia",
-        "username": "blepmia",
-        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/cd642fa275be1305f174fe0e236b6eb3.png?size=1024"
+        "name": "luri",
+        "username": "urluri",
+        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/1a5a90947ab85c1d38d50c5239235946.png?size=1024"
       },
       "date": "2026-05-08T08:39:53.167000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1502228536537124927",
@@ -2079,9 +2103,9 @@
       "name": "IYAI",
       "description": "# IYAI\n-# Made by urluri\n\nAn AI assistant plugin for Infinite Yield. Talk to it in plain English and it'll inspect instances, read properties, run code, and modify the game world using live data from your session.\n\n## Commands\n`;ai` (alias: `;iyai`)\nOpens or closes the IYAI window.\n\n**Tested on Xeno, Madium, Delta, Velocity, Potassium, Volt**\n\n## If you have any questions, feel free to dm <@640556322194063434>\n\n<https://github.com/imluri/IYAI>\nhttps://cdn.discordapp.com/attachments/1246327044715970611/1508584205339332730/2026-05-26_05-32-26.mp4?ex=6a161206&is=6a14c086&hm=72bf5c270f083dfe44ff4a81155181578c2496a6a5691941a02515e181d0680e&",
       "author": {
-        "name": "mia",
-        "username": "blepmia",
-        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/cd642fa275be1305f174fe0e236b6eb3.png?size=1024"
+        "name": "luri",
+        "username": "urluri",
+        "avatar": "https://cdn.discordapp.com/avatars/640556322194063434/1a5a90947ab85c1d38d50c5239235946.png?size=1024"
       },
       "date": "2026-05-04T11:57:45.576000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1500828781567545495",
@@ -5688,9 +5712,9 @@
       "name": "yttd",
       "description": "**Youtube Thumbnail Downloader**\n**Download Youtube Thumbnails!**\n\n```;thumbdownload \"Youtube link\"```\n\npretty useless",
       "author": {
-        "name": "Neon Gucci Tracksuit",
+        "name": "Sleep Paralysis Polly",
         "username": "joshycuteball",
-        "avatar": "https://cdn.discordapp.com/avatars/615291207353892876/1f4292fd5488533e31fc25fb46757afc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/615291207353892876/6ebbbc02736ca525f46a23971ee2f678.png?size=1024"
       },
       "date": "2023-02-05T07:42:15.585000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1071697250054578177",
@@ -5884,9 +5908,9 @@
       "name": "coinflip",
       "description": "**Coin Flip**\n\n*Commands:*\n`coinflip or cf`\n\n*Description:*\n`Flip a coin!`",
       "author": {
-        "name": "Neon Gucci Tracksuit",
+        "name": "Sleep Paralysis Polly",
         "username": "joshycuteball",
-        "avatar": "https://cdn.discordapp.com/avatars/615291207353892876/1f4292fd5488533e31fc25fb46757afc.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/615291207353892876/6ebbbc02736ca525f46a23971ee2f678.png?size=1024"
       },
       "date": "2022-12-20T01:42:50.372000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1054574569312239696",
@@ -6906,7 +6930,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0fbcf2&is=6b0e6b72&hm=f62e46df8885db233a913d4700c6d3702529fd4c3ea10328f4d87e9ba0139746&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b125ff2&is=6b110e72&hm=e025806fde236802071a71960a7e42782ee0356991ea276d9f68bc2d895739ce&"
           },
           "image": null,
           "video": null
@@ -6920,7 +6944,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0fbd09&is=6b0e6b89&hm=208080fc397ab0e48b89b4b3d0e93e3f97009a6c9922b8f8c562d7c8805f0a9c&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b126009&is=6b110e89&hm=0744664588d0f6e755447e226469c90de6be6c53acb06df5f97f48c7e022c382&"
           },
           "image": null,
           "video": null
@@ -7783,7 +7807,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b0fbcf2&is=6b0e6b72&hm=f62e46df8885db233a913d4700c6d3702529fd4c3ea10328f4d87e9ba0139746&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b125ff2&is=6b110e72&hm=e025806fde236802071a71960a7e42782ee0356991ea276d9f68bc2d895739ce&"
           },
           "image": null,
           "video": null
@@ -7797,7 +7821,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b0fbd09&is=6b0e6b89&hm=208080fc397ab0e48b89b4b3d0e93e3f97009a6c9922b8f8c562d7c8805f0a9c&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b126009&is=6b110e89&hm=0744664588d0f6e755447e226469c90de6be6c53acb06df5f97f48c7e022c382&"
           },
           "image": null,
           "video": null
@@ -9170,7 +9194,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b0f8ea5&is=6b0e3d25&hm=398e399fc4061092941017b3ef03fa942e0e38963605053e13c47deb8b4dc071&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b1231a5&is=6b10e025&hm=d6f8065cb6aac30910d498453fa8111a392c48675bf818f1045175fd59fa0b1f&"
           },
           "image": null,
           "video": null
@@ -10534,7 +10558,7 @@
       "name": "CamMaker",
       "description": "```cs\n[CamMaker V1.2]\n// Note: This is not the abomination that CamMaker V1.1 was.\n[New Features]:\"\nIt's not fucking broken.\nAdded listcams command, which lists the cameras.\nCompletely rewrote the plugin.\nCameras are now stored in the workspace folder of your exploit. This allows for you to view a camera even if you rejoin the game.\nImplemented some anti-detection measures.\"\n[Warning]:\"\nCamMaker V1.2 can only utilize all of it's features on Synapse X. If you are not running Synapse X note that the listcams command will not work. Also, may not work on some free exploits.\"\n[Commands]:'\nMakeCam [Name]: Creates a camera.\nViewCam [Name]: Views a camera.\nUnviewCam: Returns camera to view the player.\nDelCam [Name]: Deletes a camera.\nListCams: Lists the currently created cameras.'```",
       "author": {
-        "name": "evelyn",
+        "name": "ev",
         "username": "evelxyzn",
         "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
@@ -10610,7 +10634,7 @@
       "name": "CamMaker",
       "description": "```cs\n[CamMaker v1.1]\n[New Features]:'\n  delcam [Camera Name] (no spaces in camera name):\n    Deletes the specified camera.\n```",
       "author": {
-        "name": "evelyn",
+        "name": "ev",
         "username": "evelxyzn",
         "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
@@ -10636,7 +10660,7 @@
       "name": "CamMaker",
       "description": "```cs\n[CamMaker]\n[Commands]:'\n  makecam [Camera Name] (no spaces in camera name):\n    Creates a camera under that name.\n  viewcam [Camera Name] (no spaces in camera name):\n    Views the camera that you created under that name.\n  unviewcam:\n    Returns camera view back to your player.'\n// Note: The camera creates based on your camera's position so that you can create a camera in freecam. DM me if you encounter any bugs.```",
       "author": {
-        "name": "evelyn",
+        "name": "ev",
         "username": "evelxyzn",
         "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
@@ -11089,7 +11113,7 @@
       "name": "ESCMDS",
       "description": "Electric State Commands v1.0, for game 'Electric State DarkRP [Beta]'\n\nCommands:\nNoNLR: Disables New Life Rule, a big red sphere that appears after death that you cant enter for a few minutes.\n\nAimlock: My modified aimlock script you can find in <#510246778285719582>, press 'z' while hovering over a player to select them and 'u' (or 'c' i cant remember lol) to toggle the aimlock. It moves the camera so it only works in first person.\n\nNote: If anyone wants to try exploiting Electric State be warned that it's community fucking *hates* exploiters and they have a report system, which can get you banned. There is also a strong anti-cheat which subtly does things if it detects you, such as disabling some core features. Do not use noclip that disables humanoid collisions, as it will get anti cheated. Instead use humanoidchangestate noclip or btools.",
       "author": {
-        "name": "evelyn",
+        "name": "ev",
         "username": "evelxyzn",
         "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
@@ -13107,7 +13131,7 @@
       "name": "login_alertsiy",
       "description": "<@!222106655188451328> fixed ur file extension",
       "author": {
-        "name": "evelyn",
+        "name": "ev",
         "username": "evelxyzn",
         "avatar": "https://cdn.discordapp.com/avatars/302638204102639627/82f724f3cf5ab835f17c9df5737313b3.png?size=1024"
       },
