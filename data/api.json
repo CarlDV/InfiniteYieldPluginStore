@@ -1,8 +1,37 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-03T11:34:45.915440+00:00",
-  "total": 600,
+  "updated_at": "2026-12-06T00:33:02.862190+00:00",
+  "total": 601,
   "plugins": [
+    {
+      "id": "1578930329736187964",
+      "name": "ProjectUAI",
+      "author": "bao",
+      "date": "2026-12-06T00:25:25.716000+00:00",
+      "files": [
+        {
+          "filename": "ProjectUAI.iy",
+          "url": "plugins/1578930329736187964/ProjectUAI.iy",
+          "size": 831,
+          "is_plugin": true
+        },
+        {
+          "filename": "image.png",
+          "url": "plugins/1578930329736187964/image.png",
+          "size": 136638,
+          "is_plugin": false
+        },
+        {
+          "filename": "Screen_Recording_2026-10-01_141935.mp4",
+          "url": "plugins/1578930329736187964/Screen_Recording_2026-10-01_141935.mp4",
+          "size": 18321957,
+          "is_plugin": false
+        }
+      ],
+      "loadstring_urls": [
+        "https://raw.githubusercontent.com/CarlDV/ProjectUAI/main/dist/uai.lua"
+      ]
+    },
     {
       "id": "1577925534841569321",
       "name": "IYCoverUp",
@@ -36,7 +65,7 @@
     {
       "id": "1575650506066493532",
       "name": "IY_AI",
-      "author": "ts2021",
+      "author": "LIMITED FOR 1 DAY",
       "date": "2026-11-26T23:12:34.817000+00:00",
       "files": [
         {
@@ -51,7 +80,7 @@
     {
       "id": "1575604880675184813",
       "name": "MorseCode",
-      "author": "ts2021",
+      "author": "LIMITED FOR 1 DAY",
       "date": "2026-11-26T20:11:16.876000+00:00",
       "files": [
         {
@@ -108,7 +137,7 @@
     {
       "id": "1574460312764284959",
       "name": "ExecInfo",
-      "author": "ts2021",
+      "author": "LIMITED FOR 1 DAY",
       "date": "2026-11-23T16:23:10.621000+00:00",
       "files": [
         {
@@ -6600,7 +6629,7 @@
     {
       "id": "729894584263639051",
       "name": "Ninja_Legends_Best_Free_Hack",
-      "author": "mdlk",
+      "author": "m",
       "date": "2020-07-07T03:00:29.674000+00:00",
       "files": [
         {

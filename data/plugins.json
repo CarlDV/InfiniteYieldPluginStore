@@ -1,8 +1,49 @@
 {
-  "scraped_at": "2026-12-03T11:34:45.902092+00:00",
+  "scraped_at": "2026-12-06T00:33:02.841226+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 600,
+  "total_plugins": 601,
   "plugins": [
+    {
+      "id": "1578930329736187964",
+      "name": "ProjectUAI",
+      "description": "# Project UAI\n-# v4.x.x\njust a reupload.\n\nA universal Roblox AI agent with support for virtually any inference provider, featuring a UI heavily inspired by Claude Code Desktop, just a little more horrible.\n- mobile support exists but not that good\n\n- over 200+ specialized tools\n- **can control your infinite yield (full control yes)**\n- supports every provider that uses anthropic /openai / google messages api\n- can launch subagents\n- can do whatever you want (if possible)\npls use executor with high sunc so it can do anything\n\n(video recording is old - for reference only)\ncheck user usages on openrouter!\n> https://openrouter.ai/apps/url/https%3A%2F%2Fgithub.com%2FProject-Ptolemy%2FProjectUAI\ngithub:\n> https://github.com/Project-Ptolemy/ProjectUAI\n\nthe entire project was ASSISTED with frontier models.",
+      "author": {
+        "name": "bao",
+        "username": "ugetsuyari",
+        "avatar": "https://cdn.discordapp.com/avatars/1255200263606636675/1308b4caf36f64822cfc4def4912d192.png?size=1024"
+      },
+      "date": "2026-12-06T00:25:25.716000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1578930329736187964",
+      "files": [
+        {
+          "filename": "ProjectUAI.iy",
+          "url": "plugins/1578930329736187964/ProjectUAI.iy",
+          "size": 831,
+          "is_plugin": true
+        },
+        {
+          "filename": "image.png",
+          "url": "plugins/1578930329736187964/image.png",
+          "size": 136638,
+          "is_plugin": false
+        },
+        {
+          "filename": "Screen_Recording_2026-10-01_141935.mp4",
+          "url": "plugins/1578930329736187964/Screen_Recording_2026-10-01_141935.mp4",
+          "size": 18321957,
+          "is_plugin": false
+        }
+      ],
+      "code_blocks": [],
+      "links": [
+        "https://openrouter.ai/apps/url/https%3A%2F%2Fgithub.com%2FProject-Ptolemy%2FProjectUAI",
+        "https://github.com/Project-Ptolemy/ProjectUAI"
+      ],
+      "embeds": [],
+      "loadstring_urls": [
+        "https://raw.githubusercontent.com/CarlDV/ProjectUAI/main/dist/uai.lua"
+      ]
+    },
     {
       "id": "1577925534841569321",
       "name": "IYCoverUp",
@@ -60,7 +101,7 @@
       "name": "IY_AI",
       "description": "# infinite yield AI clanker helper\n\n\"gemini, don't mess up the conversion from pr to plugin\"\n\n\ncmds:\n```\n;ai (prompt)\ntalk to ai\n\n;apikey (key)\nsets the api key so the ai can actually respond (groq is preferred if you have no money)\n\n;aimodel (model)\nSets the ai model\n\n;aiprovider (provider)\nsets the ai provider so it knows which api to use\n\n;maxtokens (tokens)\nThe maximum number of tokens to use for a response. More = longer\n```",
       "author": {
-        "name": "ts2021",
+        "name": "LIMITED FOR 1 DAY",
         "username": "ts2021",
         "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
       },
@@ -86,7 +127,7 @@
       "name": "MorseCode",
       "description": "# morse code\n\ncmds\n```\n;morsechat (msg)\nsend a normal message as morse\n\n;unmorse (msg)\ndecodes a morse message you enter\n\n\"claude, make no mistakes\"\n```\n\n#545 plugin version",
       "author": {
-        "name": "ts2021",
+        "name": "LIMITED FOR 1 DAY",
         "username": "ts2021",
         "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
       },
@@ -176,7 +217,7 @@
       "name": "ExecInfo",
       "description": "# ExecInfo\nShows executor/external info data, uses WEAO API.\n(temp plugin until my iy PR version (#500) is merged, or is closed)\n\n```\n;execinfo shows data for your executor\n;execinfo true prints the WEAO data for your executor to console if it exists\n;execinfo (exec) shows data about the given executor/external, if it exists on WEAO\n;execinfo (exec) true prints the WEAO data for the given executor/external to console if it exists\n```",
       "author": {
-        "name": "ts2021",
+        "name": "LIMITED FOR 1 DAY",
         "username": "ts2021",
         "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
       },
@@ -1075,7 +1116,7 @@
       "author": {
         "name": "Pops",
         "username": "nolifepops",
-        "avatar": "https://cdn.discordapp.com/avatars/221807880053981184/a_3abe9d9aaac85ec67f2351dff836fe72.gif?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/221807880053981184/ff73942425eb6e1f78569845930383cc.png?size=1024"
       },
       "date": "2026-08-13T11:51:09.458000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1537428294553833562",
@@ -2378,7 +2419,7 @@
       "author": {
         "name": "Pops",
         "username": "nolifepops",
-        "avatar": "https://cdn.discordapp.com/avatars/221807880053981184/a_3abe9d9aaac85ec67f2351dff836fe72.gif?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/221807880053981184/ff73942425eb6e1f78569845930383cc.png?size=1024"
       },
       "date": "2026-04-12T22:02:24.507000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1493008413389619240",
@@ -3495,7 +3536,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/bdc403474e3d86220d9b5c3dd44247f9.png?size=1024"
       },
       "date": "2025-11-19T14:39:50.620000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440713185668890714",
@@ -3519,7 +3560,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/bdc403474e3d86220d9b5c3dd44247f9.png?size=1024"
       },
       "date": "2025-11-19T12:24:35.056000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1440679146526343312",
@@ -3569,7 +3610,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/bdc403474e3d86220d9b5c3dd44247f9.png?size=1024"
       },
       "date": "2025-11-02T06:01:29.844000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434422145844514886",
@@ -3646,7 +3687,7 @@
       "author": {
         "name": "hero",
         "username": "hxerohero",
-        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/0449883d3488db6d4aa1f81c6d8a8b87.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1222180548592795702/bdc403474e3d86220d9b5c3dd44247f9.png?size=1024"
       },
       "date": "2025-11-01T13:31:14.811000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1434172941133680670",
@@ -3732,7 +3773,7 @@
       "author": {
         "name": "Akgazi",
         "username": "akgazii",
-        "avatar": "https://cdn.discordapp.com/avatars/705667947900960778/6aaf3fba1d9f888a103f61429305d981.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/705667947900960778/40456bbae13aeda77d4f6525ac7d4cd9.png?size=1024"
       },
       "date": "2025-10-25T19:30:56.914000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1431726747975684248",
@@ -4432,7 +4473,7 @@
       "author": {
         "name": "simmon8800",
         "username": "simmon8800",
-        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/9480834a7235799c03c7f51be3d96b53.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/30c56ed17ceab4e7f01e12ef3c5be89b.png?size=1024"
       },
       "date": "2025-02-28T20:40:42.419000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1345133603377512564",
@@ -5198,7 +5239,7 @@
       "author": {
         "name": "drakotried",
         "username": "drakotried",
-        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/8497cafdf1dfc866a6304256fd6f45cd.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/ccdb9968bd6f53deabbbde947379d0d4.png?size=1024"
       },
       "date": "2023-09-19T04:39:28.965000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1153550910342037534",
@@ -6930,7 +6971,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b125ff2&is=6b110e72&hm=e025806fde236802071a71960a7e42782ee0356991ea276d9f68bc2d895739ce&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b15abb2&is=6b145a32&hm=878f398ca5ee6b4f6ae181e4c894c304599d8d94385ee2eb8f4280bbd60ee612&"
           },
           "image": null,
           "video": null
@@ -6944,7 +6985,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b126009&is=6b110e89&hm=0744664588d0f6e755447e226469c90de6be6c53acb06df5f97f48c7e022c382&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b15abc9&is=6b145a49&hm=6ba12e3f7d9c31a59d5a250cae96ce78900776244ed2c73ea27ba314ca5f302a&"
           },
           "image": null,
           "video": null
@@ -7807,7 +7848,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b125ff2&is=6b110e72&hm=e025806fde236802071a71960a7e42782ee0356991ea276d9f68bc2d895739ce&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b15abb2&is=6b145a32&hm=878f398ca5ee6b4f6ae181e4c894c304599d8d94385ee2eb8f4280bbd60ee612&"
           },
           "image": null,
           "video": null
@@ -7821,7 +7862,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b126009&is=6b110e89&hm=0744664588d0f6e755447e226469c90de6be6c53acb06df5f97f48c7e022c382&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b15abc9&is=6b145a49&hm=6ba12e3f7d9c31a59d5a250cae96ce78900776244ed2c73ea27ba314ca5f302a&"
           },
           "image": null,
           "video": null
@@ -9194,7 +9235,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b1231a5&is=6b10e025&hm=d6f8065cb6aac30910d498453fa8111a392c48675bf818f1045175fd59fa0b1f&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b157d65&is=6b142be5&hm=d0c090627b6e9610c1404d10f2ae7ba434c9abde7fb7faa646def1a41a54b22b&"
           },
           "image": null,
           "video": null
@@ -9956,7 +9997,7 @@
       "author": {
         "name": "sevie",
         "username": "sehvie",
-        "avatar": "https://cdn.discordapp.com/avatars/763528086271557643/1074bf83fa408e7596afcbca14377718.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/763528086271557643/029958a30629dcb5f6ebcf6ff7365585.png?size=1024"
       },
       "date": "2020-10-31T19:29:06.615000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/772180369956012084",
@@ -11265,9 +11306,9 @@
       "name": "Ninja_Legends_Best_Free_Hack",
       "description": "Hello ,i created for you the best free hack of ninja legends it is imperatively necessary to have a level 7 executor you give me your opinions if you want",
       "author": {
-        "name": "mdlk",
+        "name": "m",
         "username": "mdlk05",
-        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/02c9c20647ebdfca781ad2933ce8f18e.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/embed/avatars/2.png"
       },
       "date": "2020-07-07T03:00:29.674000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/729894584263639051",
@@ -15531,7 +15572,7 @@
       "author": {
         "name": "riley",
         "username": "0riley",
-        "avatar": "https://cdn.discordapp.com/avatars/237352222218780683/c0d309856c81057cfe51d0ceb4f3546b.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/237352222218780683/8ea891393153fde2f74d6434efa0c440.png?size=1024"
       },
       "date": "2019-06-29T05:37:17.410000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/594400981433712653",
@@ -15555,7 +15596,7 @@
       "author": {
         "name": "riley",
         "username": "0riley",
-        "avatar": "https://cdn.discordapp.com/avatars/237352222218780683/c0d309856c81057cfe51d0ceb4f3546b.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/237352222218780683/8ea891393153fde2f74d6434efa0c440.png?size=1024"
       },
       "date": "2019-06-29T05:33:30.064000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/594400027875606539",
