@@ -1,0 +1,18 @@
+local Plugin = {
+    ["PluginName"] = "Join Link",
+    ["PluginDescription"] = "Copies the roblox join link to the clipboard",
+    ["Commands"] = {
+        ["copyjoinlink"] = {
+            ["ListName"] = "copyjoinlink",
+            ["Description"] = "Copies the roblox join link to the clipboard",
+            ["Aliases"] = {"joinlink"},
+            ["Function"] = function(args,speaker)
+            	local clipboardfunc = setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set)
+                clipboardfunc("https://roblox.com/games/start?placeId=" .. game.PlaceId .. "&gameInstanceId=" .. game.JobId)
+                notify("Join Link", "Copied join link to clipboard")
+            end
+        }
+     }
+}
+
+return Plugin
