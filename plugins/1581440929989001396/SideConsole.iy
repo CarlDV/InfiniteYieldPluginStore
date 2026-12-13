@@ -1,0 +1,134 @@
+local function openSideConsole()
+    if not gethui then return end
+    local container = gethui()
+    local existing = container:FindFirstChild("SideConsole")
+    if existing then existing:Destroy() return end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ZIndexBehavior, gui.Parent =
+        "SideConsole", false, true, 2147483647, Enum.ZIndexBehavior.Sibling, container
+
+    local HH, MAX, W, H, BTN, BF, BC = 40, 200, 320, 440, 24, 21, 26
+    local F = {
+        Info    = { c = Color3.fromRGB(0,230,255),  t = Color3.fromRGB(0,55,75),  i = "rbxasset://textures/DevConsole/Info.png",    x = -133 },
+        Warning = { c = Color3.fromRGB(255,170,0),  t = Color3.fromRGB(75,50,0),  i = "rbxasset://textures/DevConsole/Warning.png", x = -108 },
+        Error   = { c = Color3.fromRGB(255,40,40),  t = Color3.fromRGB(75,18,18), i = "rbxasset://textures/DevConsole/Error.png",   x = -83  },
+    }
+
+    local main = Instance.new("Frame")
+    main.Name = "ConsoleFrame"
+    main.AnchorPoint = Vector2.new(0, 0)
+    main.Position = UDim2.new(1, -(W + 10), 0.5, -H / 2)
+    main.Size = UDim2.fromOffset(W, H)
+    main.BackgroundColor3, main.BackgroundTransparency, main.BorderSizePixel, main.Active, main.Parent =
+        Color3.fromRGB(18, 18, 22), 0.05, 0, true, gui
+
+    local header = Instance.new("Frame")
+    header.Size, header.BackgroundColor3, header.BackgroundTransparency, header.BorderSizePixel, header.Active, header.Parent =
+        UDim2.new(1, 0, 0, HH), Color3.fromRGB(29, 30, 51), 0.2, 0, true, main
+
+    local title = Instance.new("TextLabel")
+    title.Size, title.Position, title.BackgroundTransparency, title.Text, title.TextColor3, title.TextXAlignment, title.Font, title.TextSize, title.Parent =
+        UDim2.new(1, -170, 1, 0), UDim2.new(0, 12, 0, 0), 1, "SideConsole", Color3.new(1, 1, 1), Enum.TextXAlignment.Left, Enum.Font.GothamBold, 15, header
+
+    local scroll = Instance.new("ScrollingFrame")
+scroll.Size, scroll.Position, scroll.BackgroundColor3, scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness, scroll.AutomaticCanvasSize, scroll.CanvasSize, scroll.Parent =
+    UDim2.new(1, -8, 1, -(HH + 8)), UDim2.new(0, 4, 0, HH + 4), Color3.fromRGB(33, 33, 33), 0.5, 0, 4, Enum.AutomaticSize.Y, UDim2.new(), main
+scroll.Active = true
+Instance.new("UIListLayout", scroll).Padding = UDim.new(0, 2)
+
+    local active = { Info = true, Warning = true, Error = true }
+    local entries, btns, n = {}, {}, 0
+
+    local function add(msg, t)
+        n += 1
+        local cat = t == Enum.MessageType.MessageError and "Error" or t == Enum.MessageType.MessageWarning and "Warning" or "Info"
+        local l = Instance.new("TextLabel")
+        l.Size, l.AutomaticSize, l.BackgroundTransparency, l.Text, l.TextColor3, l.TextWrapped, l.TextXAlignment, l.TextYAlignment, l.Font, l.TextSize, l.LayoutOrder, l.Visible =
+            UDim2.new(1, -8, 0, 0), Enum.AutomaticSize.Y, 1, os.date("%H:%M:%S") .. "  " .. msg, F[cat].c, true, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top, Enum.Font.RobotoMono, 14, n, active[cat]
+        l.Parent = scroll
+        entries[l] = cat
+        local old = scroll:FindFirstChild("Line" .. (n - MAX))
+        if old then entries[old] = nil old:Destroy() end
+        task.defer(function() scroll.CanvasPosition = Vector2.new(0, scroll.AbsoluteCanvasSize.Y) end)
+    end
+
+    local function refresh()
+        for _, e in ipairs(btns) do
+            e.btn.BackgroundTransparency = active[e.cat] and 0.1 or 0.65
+            e.btn.ImageTransparency = active[e.cat] and 0 or 0.75
+        end
+        for _, ch in ipairs(scroll:GetChildren()) do
+            if ch:IsA("TextLabel") and entries[ch] then ch.Visible = active[entries[ch]] end
+        end
+    end
+
+    local byF = (HH - BF) / 2
+    for c, d in pairs(F) do
+        local b = Instance.new("ImageButton")
+        b.Size, b.Position, b.BackgroundColor3, b.BackgroundTransparency, b.BorderSizePixel, b.Image, b.ScaleType, b.Parent =
+            UDim2.new(0, BF, 0, BF), UDim2.new(1, d.x, 0, byF), d.t, 0.1, 0, d.i, Enum.ScaleType.Fit, header
+        b.MouseButton1Click:Connect(function() active[c] = not active[c] refresh() end)
+        table.insert(btns, { cat = c, btn = b })
+    end
+
+    local collapse = Instance.new("TextButton")
+    collapse.Size, collapse.Position, collapse.BackgroundColor3, collapse.BorderSizePixel, collapse.Text, collapse.TextColor3, collapse.Font, collapse.TextSize, collapse.Parent =
+        UDim2.new(0, BTN, 0, BTN), UDim2.new(1, -58, 0, (HH - BTN) / 2), Color3.fromRGB(30, 30, 30), 0, "—", Color3.new(1, 1, 1), Enum.Font.GothamBold, 14, header
+    Instance.new("UICorner", collapse).CornerRadius = UDim.new(0, 3)
+
+    local close = Instance.new("TextButton")
+    close.Size, close.Position, close.BackgroundColor3, close.BorderSizePixel, close.Text, close.TextColor3, close.Font, close.TextSize, close.Parent =
+        UDim2.new(0, BC, 0, BC), UDim2.new(1, -30, 0, (HH - BC) / 2), Color3.fromRGB(65, 64, 39), 0, "×", Color3.new(1, 1, 1), Enum.Font.GothamBold, 20, header
+    Instance.new("UICorner", close).CornerRadius = UDim.new(1, 0)
+    close.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+    for _, e in ipairs(LogService:GetLogHistory()) do add(e.message, e.messageType) end
+    LogService.MessageOut:Connect(add)
+
+    local cl = false
+    collapse.MouseButton1Click:Connect(function()
+        cl = not cl
+        TweenService:Create(main, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+            Size = UDim2.fromOffset(W, cl and HH or H)
+        }):Play()
+        scroll.Visible = not cl
+    end)
+
+    local function makeDraggable(drag, frame)
+        local dragging, dragInput, dragStart, startPos
+        drag.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging, dragStart, startPos = true, input.Position, frame.Position
+                input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+            end
+        end)
+        drag.InputChanged:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+        end)
+        UserInputService.InputChanged:Connect(function(input)
+            if input == dragInput and dragging then
+                local delta = input.Position - dragStart
+                frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end)
+    end
+    makeDraggable(header, main)
+end
+
+local Plugin = {
+    ["PluginName"] = "SideConsole",
+    ["PluginDescription"] = "minimized console version",
+    ["Commands"] = {
+        ["sideconsole"] = {
+            ["ListName"] = "sideconsole / sc",
+            ["Description"] = "opens minimized version",
+            ["Aliases"] = {"sc"},
+            ["Function"] = function(args, speaker)
+                openSideConsole()
+            end
+        }
+    }
+}
+
+return Plugin

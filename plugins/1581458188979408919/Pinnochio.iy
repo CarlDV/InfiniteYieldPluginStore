@@ -1,0 +1,163 @@
+local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
+local TweenService = game:GetService("TweenService")
+
+local lies = {"Black Lives Matter", "Love is Love", "Im not racist", "Ray is a cool person", "Being gay is something we must respect", "Indians are cool", "Roblox is the best platform", "Toon will unban retelile"}
+local activeConnections = {}
+
+local function getstring(begin, args)
+	return table.concat(args or cargs, " ", begin)
+end
+
+local Plugin = {
+	["PluginName"] = "Pinocchio",
+	["PluginDescription"] = "Grows a player's nose whenever they say configured lie phrases in chat.",
+	["Commands"] = {
+		["addlie"] = {
+			["ListName"] = "addlie / addphrase [text]",
+			["Description"] = "Adds a trigger phrase that makes the nose grow",
+			["Aliases"] = {"addphrase"},
+			["Function"] = function(args, speaker)
+				local phrase = getstring(1, args)
+				if phrase and phrase ~= "" then
+					local lowerPhrase = string.lower(phrase)
+					if not table.find(lies, lowerPhrase) then
+						table.insert(lies, lowerPhrase)
+						notify("Pinocchio", "Added phrase: " .. phrase)
+					end
+				end
+			end,
+		},
+		["removelie"] = {
+			["ListName"] = "removelie / removephrase / dellie [text]",
+			["Description"] = "Removes a specific trigger phrase",
+			["Aliases"] = {"removephrase", "dellie"},
+			["Function"] = function(args, speaker)
+				local phrase = getstring(1, args)
+				if phrase and phrase ~= "" then
+					local index = table.find(lies, string.lower(phrase))
+					if index then
+						table.remove(lies, index)
+						notify("Pinocchio", "Removed phrase: " .. phrase)
+					end
+				end
+			end,
+		},
+		["clearlies"] = {
+			["ListName"] = "clearlies / clearphrases",
+			["Description"] = "Clears all saved lie phrases",
+			["Aliases"] = {"clearphrases"},
+			["Function"] = function(args, speaker)
+				table.clear(lies)
+				notify("Pinocchio", "Cleared all lie phrases")
+			end,
+		},
+		["pinocchio"] = {
+			["ListName"] = "pinocchio / liar [plr]",
+			["Description"] = "Makes a player's nose grow when they say a lie phrase",
+			["Aliases"] = {"liar"},
+			["Function"] = function(args, speaker)
+				local targets = {}
+				if args[1] and getPlayer then
+					for _, plrName in ipairs(getPlayer(args[1], speaker)) do
+						local plr = Players:FindFirstChild(plrName)
+						if plr then
+							table.insert(targets, plr)
+						end
+					end
+				else
+					table.insert(targets, speaker)
+				end
+
+				for _, target in ipairs(targets) do
+					if activeConnections[target.UserId] then
+						activeConnections[target.UserId]:Disconnect()
+					end
+
+					local lieCount = 0
+					local nose
+					local weld
+
+					activeConnections[target.UserId] = TextChatService.MessageReceived:Connect(function(msg)
+						if not msg.TextSource or msg.TextSource.UserId ~= target.UserId then return end
+
+						local txt = string.lower(msg.Text)
+
+						for _, lie in ipairs(lies) do
+							if string.find(txt, lie, 1, true) then
+								local character = target.Character
+								local head = character and character:FindFirstChild("Head")
+								if not head then return end
+
+								lieCount += 1
+
+								if not nose or not nose.Parent or nose.Parent ~= character then
+									nose = Instance.new("Part")
+									nose.Name = "GrowingNose"
+									nose.Material = Enum.Material.Wood
+									nose.Color = head.Color
+									nose.Anchored = false
+									nose.CanCollide = false
+									nose.Massless = true
+									nose.Size = Vector3.new(0.35, 0.35, 0.8)
+									nose.Parent = character
+
+									weld = Instance.new("Weld")
+									weld.Part0 = head
+									weld.Part1 = nose
+									weld.C0 = CFrame.new()
+									weld.C1 = CFrame.new(0, 0, 0.5 + nose.Size.Z / 2)
+									weld.Parent = head
+								end
+
+								local newLength = 0.8 + lieCount * 0.6
+
+								TweenService:Create(nose, TweenInfo.new(0.4), {
+									Size = Vector3.new(0.35, 0.35, newLength)
+								}):Play()
+
+								TweenService:Create(weld, TweenInfo.new(0.4), {
+									C1 = CFrame.new(0, 0, 0.5 + newLength / 2)
+								}):Play()
+
+								break
+							end
+						end
+					end)
+				end
+			end,
+		},
+		["unpinocchio"] = {
+			["ListName"] = "unpinocchio / unliar [plr]",
+			["Description"] = "Stops tracking lies and removes the growing nose",
+			["Aliases"] = {"unliar"},
+			["Function"] = function(args, speaker)
+				local targets = {}
+				if args[1] and getPlayer then
+					for _, plrName in ipairs(getPlayer(args[1], speaker)) do
+						local plr = Players:FindFirstChild(plrName)
+						if plr then
+							table.insert(targets, plr)
+						end
+					end
+				else
+					table.insert(targets, speaker)
+				end
+
+				for _, target in ipairs(targets) do
+					if activeConnections[target.UserId] then
+						activeConnections[target.UserId]:Disconnect()
+						activeConnections[target.UserId] = nil
+					end
+
+					local nose = target.Character and target.Character:FindFirstChild("GrowingNose")
+					if nose then
+						nose:Destroy()
+					end
+				end
+			end,
+		},
+	},
+}
+
+return Plugin

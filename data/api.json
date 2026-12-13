@@ -1,8 +1,53 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-12T12:16:39.369577+00:00",
-  "total": 601,
+  "updated_at": "2026-12-13T20:45:04.298329+00:00",
+  "total": 604,
   "plugins": [
+    {
+      "id": "1581705622892712116",
+      "name": "dupetools",
+      "author": "Tony",
+      "date": "2026-12-13T16:13:27.167000+00:00",
+      "files": [
+        {
+          "filename": "dupetools.iy",
+          "url": "plugins/1581705622892712116/dupetools.iy",
+          "size": 2067,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1581458188979408919",
+      "name": "Pinnochio",
+      "author": "ts2021",
+      "date": "2026-12-12T23:50:14.325000+00:00",
+      "files": [
+        {
+          "filename": "Pinnochio.iy",
+          "url": "plugins/1581458188979408919/Pinnochio.iy",
+          "size": 5148,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1581440929989001396",
+      "name": "SideConsole",
+      "author": "Tony",
+      "date": "2026-12-12T22:41:39.461000+00:00",
+      "files": [
+        {
+          "filename": "SideConsole.iy",
+          "url": "plugins/1581440929989001396/SideConsole.iy",
+          "size": 7325,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1581134304283725948",
       "name": "JoinLink",

@@ -1,8 +1,80 @@
 {
-  "scraped_at": "2026-12-12T12:16:39.347392+00:00",
+  "scraped_at": "2026-12-13T20:45:04.260245+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 601,
+  "total_plugins": 604,
   "plugins": [
+    {
+      "id": "1581705622892712116",
+      "name": "dupetools",
+      "description": "# Dupetools(override)\n• old ass method but still works\n• not all games allowed \"CanBeDropped = true\"",
+      "author": {
+        "name": "Tony",
+        "username": "debratecrush",
+        "avatar": "https://cdn.discordapp.com/avatars/1426934088090128526/f9d7b56908f617367a864fb32b3df8d4.png?size=1024"
+      },
+      "date": "2026-12-13T16:13:27.167000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1581705622892712116",
+      "files": [
+        {
+          "filename": "dupetools.iy",
+          "url": "plugins/1581705622892712116/dupetools.iy",
+          "size": 2067,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1581458188979408919",
+      "name": "Pinnochio",
+      "description": "# pinnochio 'Your nose grows when you lie'",
+      "author": {
+        "name": "ts2021",
+        "username": "ts2021",
+        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+      },
+      "date": "2026-12-12T23:50:14.325000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1581458188979408919",
+      "files": [
+        {
+          "filename": "Pinnochio.iy",
+          "url": "plugins/1581458188979408919/Pinnochio.iy",
+          "size": 5148,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
+    {
+      "id": "1581440929989001396",
+      "name": "SideConsole",
+      "description": "# SideConsole\n•opens minimized console version \n•info(merged with \"output\"), warning, error\n•as convenient as possible\n``sideconsole / sc``",
+      "author": {
+        "name": "Tony",
+        "username": "debratecrush",
+        "avatar": "https://cdn.discordapp.com/avatars/1426934088090128526/f9d7b56908f617367a864fb32b3df8d4.png?size=1024"
+      },
+      "date": "2026-12-12T22:41:39.461000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1581440929989001396",
+      "files": [
+        {
+          "filename": "SideConsole.iy",
+          "url": "plugins/1581440929989001396/SideConsole.iy",
+          "size": 7325,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
     {
       "id": "1581134304283725948",
       "name": "JoinLink",
@@ -1533,7 +1605,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-07-02T20:38:42.778000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1522340767845056776",
@@ -1749,7 +1821,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-06-10T15:15:19.284000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1514286850649489581",
@@ -1925,7 +1997,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-06-02T18:28:07.829000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1511436269719126090",
@@ -1955,7 +2027,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-06-01T08:50:32.414000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1510928526507773952",
@@ -2009,7 +2081,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-05-31T21:17:22.813000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1510754087078072540",
@@ -2036,7 +2108,7 @@
       "author": {
         "name": "openbridge",
         "username": "openbridge",
-        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/223ecfb6db9caa763b7d231a67bd5751.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/363479095503355904/170e82d37dab59753872b79fdc80d0e9.png?size=1024"
       },
       "date": "2026-05-31T09:44:33.574000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1510579733052788867",
@@ -6971,7 +7043,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b1e3d72&is=6b1cebf2&hm=de5ee7e9507842fb8e4583c96d2587ed3c3747055684a291a8633d06846552bb&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2037b2&is=6b1ee632&hm=b33c9bf8817fdda130538ce84d2293b271a8201686198dd7d5d6901965ff7111&"
           },
           "image": null,
           "video": null
@@ -6985,7 +7057,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b1e3d89&is=6b1cec09&hm=9f0d4c1557180fa82fbe4304c150ba39ea088acf25e58fc8d2135e788b5fe532&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2037c9&is=6b1ee649&hm=b9fe3c777194bf5386977a98ebb39612495efdcc742af43fd85f570850c2daf3&"
           },
           "image": null,
           "video": null
@@ -7848,7 +7920,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b1e3d72&is=6b1cebf2&hm=de5ee7e9507842fb8e4583c96d2587ed3c3747055684a291a8633d06846552bb&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2037b2&is=6b1ee632&hm=b33c9bf8817fdda130538ce84d2293b271a8201686198dd7d5d6901965ff7111&"
           },
           "image": null,
           "video": null
@@ -7862,7 +7934,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b1e3d89&is=6b1cec09&hm=9f0d4c1557180fa82fbe4304c150ba39ea088acf25e58fc8d2135e788b5fe532&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2037c9&is=6b1ee649&hm=b9fe3c777194bf5386977a98ebb39612495efdcc742af43fd85f570850c2daf3&"
           },
           "image": null,
           "video": null
@@ -9235,7 +9307,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b1e0f25&is=6b1cbda5&hm=3814d4b2f6d111b8d076494474a9db097192d251bfbd796a3f7da03122e039a4&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b200965&is=6b1eb7e5&hm=5ba0f81f27080ec55bfaa96cb482d6676117034953013f3153fc957f90ae771e&"
           },
           "image": null,
           "video": null
@@ -11308,7 +11380,7 @@
       "author": {
         "name": "m’",
         "username": "mdlk05",
-        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/615c1a5210f4b9ad91a5955ad9941ea4.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/b838b89a74d5b02e7df32787900ce8c3.png?size=1024"
       },
       "date": "2020-07-07T03:00:29.674000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/729894584263639051",
