@@ -1,8 +1,38 @@
 {
-  "scraped_at": "2026-12-13T20:45:04.260245+00:00",
+  "scraped_at": "2026-12-14T22:42:36.836759+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 604,
+  "total_plugins": 605,
   "plugins": [
+    {
+      "id": "1581962252511350835",
+      "name": "jiggle",
+      "description": "# Jiggle - Plugin\nMy Comment: I got so bored, and i made that shi, with Gemini AI, lol. \n\n# Commands: \njiggle [plr]\nunjiggle [plr]",
+      "author": {
+        "name": "Agent666_0",
+        "username": "agent6660",
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
+      },
+      "date": "2026-12-14T09:13:12.436000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1581962252511350835",
+      "files": [
+        {
+          "filename": "jiggle.iy",
+          "url": "plugins/1581962252511350835/jiggle.iy",
+          "size": 8405,
+          "is_plugin": true
+        },
+        {
+          "filename": "wnjsztv.png",
+          "url": "plugins/1581962252511350835/wnjsztv.png",
+          "size": 8082,
+          "is_plugin": false
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
     {
       "id": "1581705622892712116",
       "name": "dupetools",
@@ -4061,7 +4091,7 @@
       "author": {
         "name": "Nexus",
         "username": "j5vz",
-        "avatar": "https://cdn.discordapp.com/avatars/1011492950884221049/aaa11ce269386e24165e1c950901bf1a.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1011492950884221049/2e53a5d9ada136d0dec389bb548eb7ef.png?size=1024"
       },
       "date": "2025-08-05T07:37:59.344000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1402193908729118733",
@@ -5333,9 +5363,9 @@
       "name": "AnimationSpeed",
       "description": "Animation speed looper (The same as animspeed but looped basically)\n\ncommands:\n```animspeedloop [numb]\nstopanimspeed```",
       "author": {
-        "name": "drakotried",
+        "name": "drakotried if he was blue",
         "username": "drakotried",
-        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/ccdb9968bd6f53deabbbde947379d0d4.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/92a584eb673a4ab0db586f9390dbe599.png?size=1024"
       },
       "date": "2023-09-19T04:39:28.965000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1153550910342037534",
@@ -7043,7 +7073,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2037b2&is=6b1ee632&hm=b33c9bf8817fdda130538ce84d2293b271a8201686198dd7d5d6901965ff7111&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b218932&is=6b2037b2&hm=c50ceab5faee13befd37e7ec0dec4976980719f6e87dbf56a025a9954f918a8f&"
           },
           "image": null,
           "video": null
@@ -7057,7 +7087,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2037c9&is=6b1ee649&hm=b9fe3c777194bf5386977a98ebb39612495efdcc742af43fd85f570850c2daf3&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b218949&is=6b2037c9&hm=9e7335cfbe58a8397f7e92071f06573631c8655d9b70a99750dbbfecf7c10294&"
           },
           "image": null,
           "video": null
@@ -7920,7 +7950,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2037b2&is=6b1ee632&hm=b33c9bf8817fdda130538ce84d2293b271a8201686198dd7d5d6901965ff7111&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b218932&is=6b2037b2&hm=c50ceab5faee13befd37e7ec0dec4976980719f6e87dbf56a025a9954f918a8f&"
           },
           "image": null,
           "video": null
@@ -7934,7 +7964,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2037c9&is=6b1ee649&hm=b9fe3c777194bf5386977a98ebb39612495efdcc742af43fd85f570850c2daf3&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b218949&is=6b2037c9&hm=9e7335cfbe58a8397f7e92071f06573631c8655d9b70a99750dbbfecf7c10294&"
           },
           "image": null,
           "video": null
@@ -9307,7 +9337,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b200965&is=6b1eb7e5&hm=5ba0f81f27080ec55bfaa96cb482d6676117034953013f3153fc957f90ae771e&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b215ae5&is=6b200965&hm=38f5c2eb25850f31bd88688665619b0018be2ac22110a12e0c2ab5aa5e1936b7&"
           },
           "image": null,
           "video": null
@@ -11380,7 +11410,7 @@
       "author": {
         "name": "m’",
         "username": "mdlk05",
-        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/b838b89a74d5b02e7df32787900ce8c3.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/706264366328053842/84a4009b46bbdc2248f0b3adddaf8cb1.png?size=1024"
       },
       "date": "2020-07-07T03:00:29.674000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/729894584263639051",

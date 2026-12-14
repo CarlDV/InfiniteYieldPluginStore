@@ -1,0 +1,255 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local activeTargets = {}
+local connection = nil
+
+local pinkShades = {
+	Color3.fromRGB(255, 182, 193),
+	Color3.fromRGB(255, 130, 171),
+	Color3.fromRGB(244, 164, 192),
+	Color3.fromRGB(235, 140, 165),
+	Color3.fromRGB(255, 105, 180)
+}
+
+local function checkStopLoop()
+	if next(activeTargets) == nil and connection then
+		connection:Disconnect()
+		connection = nil
+	end
+end
+
+local function startLoop()
+	if connection then return end
+	connection = RunService.RenderStepped:Connect(function(dt)
+		local safeDt = math.min(dt, 0.05)
+		local currentTime = tick()
+
+		for character, data in pairs(activeTargets) do
+			if not character.Parent or data.humanoid.Health <= 0 then
+				data.cleanup()
+			else
+				local currentVel = data.rootPart.AssemblyLinearVelocity
+				local accel = (currentVel - data.lastVelocity) / math.max(safeDt, 0.001)
+				data.lastVelocity = currentVel
+
+				local state = data.humanoid:GetState()
+				local isFlying = data.humanoid.PlatformStand or state == Enum.HumanoidStateType.Flying
+
+				if isFlying then
+					accel = Vector3.zero
+				end
+
+				local impulse = Vector3.new(
+					math.clamp(accel.X * 0.002, -0.4, 0.4),
+					math.clamp(-accel.Y * 0.003, -0.5, 0.5),
+					math.clamp(accel.Z * 0.002, -0.4, 0.4)
+				)
+
+				local stiffness = 180
+				local damping = 10
+				local force = (-stiffness * data.jigglePos) - (damping * data.jiggleVel) + (impulse * 60)
+
+				data.jiggleVel = data.jiggleVel + force * safeDt
+				data.jigglePos = data.jigglePos + data.jiggleVel * safeDt
+
+				local walkWave = 0
+				if not isFlying and (state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.RunningNoPhysics) then
+					local speed = Vector3.new(currentVel.X, 0, currentVel.Z).Magnitude
+					walkWave = math.sin(currentTime * 15) * math.clamp(speed / 25, 0, 0.18)
+				end
+
+				local stretchY = math.clamp(data.jigglePos.Y, -0.35, 0.35)
+				local squashXZ = -stretchY * 0.5
+				local swayX = math.clamp(data.jigglePos.X + data.jigglePos.Z, -0.25, 0.25)
+
+				data.pecMeshes[1].Scale = data.basePecScale + Vector3.new(squashXZ + swayX, stretchY + walkWave, squashXZ) * data.upperScale
+				data.pecMeshes[2].Scale = data.basePecScale + Vector3.new(squashXZ - swayX, stretchY - walkWave, squashXZ) * data.upperScale
+
+				data.cheekMeshes[1].Scale = data.baseCheekScale + Vector3.new(squashXZ - swayX, stretchY - walkWave * 1.2, squashXZ) * data.lowerScale
+				data.cheekMeshes[2].Scale = data.baseCheekScale + Vector3.new(squashXZ + swayX, stretchY + walkWave * 1.2, squashXZ) * data.lowerScale
+			end
+		end
+	end)
+end
+
+local function applyToCharacter(character)
+	if not character then return end
+
+	if activeTargets[character] then
+		activeTargets[character].cleanup()
+	end
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	local upperTorso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local lowerTorso = character:FindFirstChild("LowerTorso") or character:FindFirstChild("Torso")
+
+	if not (humanoid and rootPart and upperTorso and lowerTorso) or humanoid.Health <= 0 then return end
+
+	local existing = character:FindFirstChild("VisualFullJiggle")
+	if existing then
+		existing:Destroy()
+	end
+
+	local container = Instance.new("Folder")
+	container.Name = "VisualFullJiggle"
+	container.Parent = character
+
+	local upperScale = upperTorso.Size.X / 2
+	local lowerScale = lowerTorso.Size.X / 2
+
+	local basePecScale = Vector3.new(1.25, 1.15, 0.9) * upperScale
+	local baseNipScale = Vector3.new(0.22, 0.22, 0.22) * upperScale
+	local baseCheekScale = Vector3.new(1.15, 1.15, 1.15) * lowerScale
+
+	local pecMeshes = {}
+	local cheekMeshes = {}
+
+	local pecOffsets = { Vector3.new(-0.48, 0.15, 0.45) * upperScale, Vector3.new(0.48, 0.15, 0.45) * upperScale }
+	local nipOffsets = { Vector3.new(-0.52, 0.1, 0.88) * upperScale, Vector3.new(0.52, 0.1, 0.88) * upperScale }
+	local cheekOffsets = { Vector3.new(-0.45, -0.35, -0.55) * lowerScale, Vector3.new(0.45, -0.35, -0.55) * lowerScale }
+
+	local chosenPink = pinkShades[math.random(1, #pinkShades)]
+
+	for i = 1, 2 do
+		local pec = Instance.new("Part")
+		pec.Size = Vector3.new(1, 1, 1)
+		pec.Color = upperTorso.Color
+		pec.Material = Enum.Material.SmoothPlastic
+		pec.CanCollide = false
+		pec.Massless = true
+		pec.Parent = container
+
+		local pecMesh = Instance.new("SpecialMesh")
+		pecMesh.MeshType = Enum.MeshType.Sphere
+		pecMesh.Scale = basePecScale
+		pecMesh.Parent = pec
+
+		pec.Position = upperTorso.Position + (upperTorso.CFrame.RightVector * pecOffsets[i].X) + (upperTorso.CFrame.UpVector * pecOffsets[i].Y) + (upperTorso.CFrame.LookVector * pecOffsets[i].Z)
+		pec.Orientation = upperTorso.Orientation
+
+		local pecWeld = Instance.new("WeldConstraint")
+		pecWeld.Part0 = upperTorso
+		pecWeld.Part1 = pec
+		pecWeld.Parent = pec
+
+		pecMeshes[i] = pecMesh
+
+		local nip = Instance.new("Part")
+		nip.Size = Vector3.new(1, 1, 1)
+		nip.Color = chosenPink
+		nip.Material = Enum.Material.SmoothPlastic
+		nip.CanCollide = false
+		nip.Massless = true
+		nip.Parent = container
+
+		local nipMesh = Instance.new("SpecialMesh")
+		nipMesh.MeshType = Enum.MeshType.Sphere
+		nipMesh.Scale = baseNipScale
+		nipMesh.Parent = nip
+
+		nip.Position = upperTorso.Position + (upperTorso.CFrame.RightVector * nipOffsets[i].X) + (upperTorso.CFrame.UpVector * nipOffsets[i].Y) + (upperTorso.CFrame.LookVector * nipOffsets[i].Z)
+		nip.Orientation = upperTorso.Orientation
+
+		local nipWeld = Instance.new("WeldConstraint")
+		nipWeld.Part0 = pec
+		nipWeld.Part1 = nip
+		nipWeld.Parent = nip
+
+		local cheek = Instance.new("Part")
+		cheek.Size = Vector3.new(1, 1, 1)
+		cheek.Color = lowerTorso.Color
+		cheek.Material = Enum.Material.SmoothPlastic
+		cheek.CanCollide = false
+		cheek.Massless = true
+		cheek.Parent = container
+
+		local cheekMesh = Instance.new("SpecialMesh")
+		cheekMesh.MeshType = Enum.MeshType.Sphere
+		cheekMesh.Scale = baseCheekScale
+		cheekMesh.Parent = cheek
+
+		cheek.Position = lowerTorso.Position + (lowerTorso.CFrame.RightVector * cheekOffsets[i].X) + (lowerTorso.CFrame.UpVector * cheekOffsets[i].Y) + (lowerTorso.CFrame.LookVector * cheekOffsets[i].Z)
+		cheek.Orientation = lowerTorso.Orientation
+
+		local cheekWeld = Instance.new("WeldConstraint")
+		cheekWeld.Part0 = lowerTorso
+		cheekWeld.Part1 = cheek
+		cheekWeld.Parent = cheek
+
+		cheekMeshes[i] = cheekMesh
+	end
+
+	local cleaned = false
+	local function cleanup()
+		if cleaned then return end
+		cleaned = true
+		activeTargets[character] = nil
+		if container then
+			container:Destroy()
+		end
+		checkStopLoop()
+	end
+
+	activeTargets[character] = {
+		humanoid = humanoid,
+		rootPart = rootPart,
+		pecMeshes = pecMeshes,
+		cheekMeshes = cheekMeshes,
+		basePecScale = basePecScale,
+		baseCheekScale = baseCheekScale,
+		upperScale = upperScale,
+		lowerScale = lowerScale,
+		lastVelocity = rootPart.AssemblyLinearVelocity,
+		jigglePos = Vector3.zero,
+		jiggleVel = Vector3.zero,
+		cleanup = cleanup
+	}
+
+	humanoid.Died:Once(cleanup)
+	humanoid.AncestryChanged:Once(function(_, parent)
+		if not parent then
+			cleanup()
+		end
+	end)
+
+	startLoop()
+end
+
+local Plugin = {
+	PluginName = "JigglePhysics",
+	PluginDescription = "Client-sided visual jiggle physics",
+	Commands = {
+		["jiggle"] = {
+			ListName = "jiggle [plr]",
+			Description = "Applies visual jiggle effect to target players",
+			Aliases = {},
+			Function = function(args, speaker)
+				local targets = getPlayer(args[1], speaker)
+				for _, v in pairs(targets) do
+					local player = Players:FindFirstChild(v)
+					if player and player.Character then
+						applyToCharacter(player.Character)
+					end
+				end
+			end
+		},
+		["unjiggle"] = {
+			ListName = "unjiggle [plr]",
+			Description = "Removes visual jiggle effect from target players",
+			Aliases = {},
+			Function = function(args, speaker)
+				local targets = getPlayer(args[1], speaker)
+				for _, v in pairs(targets) do
+					local player = Players:FindFirstChild(v)
+					if player and player.Character and activeTargets[player.Character] then
+						activeTargets[player.Character].cleanup()
+					end
+				end
+			end
+		}
+	}
+}
+
+return Plugin

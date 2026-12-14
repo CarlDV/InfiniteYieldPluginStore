@@ -1,8 +1,29 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-13T20:45:04.298329+00:00",
-  "total": 604,
+  "updated_at": "2026-12-14T22:42:36.852384+00:00",
+  "total": 605,
   "plugins": [
+    {
+      "id": "1581962252511350835",
+      "name": "jiggle",
+      "author": "Agent666_0",
+      "date": "2026-12-14T09:13:12.436000+00:00",
+      "files": [
+        {
+          "filename": "jiggle.iy",
+          "url": "plugins/1581962252511350835/jiggle.iy",
+          "size": 8405,
+          "is_plugin": true
+        },
+        {
+          "filename": "wnjsztv.png",
+          "url": "plugins/1581962252511350835/wnjsztv.png",
+          "size": 8082,
+          "is_plugin": false
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1581705622892712116",
       "name": "dupetools",
@@ -3257,7 +3278,7 @@
     {
       "id": "1153550910342037534",
       "name": "AnimationSpeed",
-      "author": "drakotried",
+      "author": "drakotried if he was blue",
       "date": "2023-09-19T04:39:28.965000+00:00",
       "files": [
         {
