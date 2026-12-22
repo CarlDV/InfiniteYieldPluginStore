@@ -1,8 +1,23 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-22T12:43:15.048954+00:00",
-  "total": 606,
+  "updated_at": "2026-12-22T17:36:38.708033+00:00",
+  "total": 607,
   "plugins": [
+    {
+      "id": "1584981436924956712",
+      "name": "morph",
+      "author": "ts2021",
+      "date": "2026-12-22T17:10:22.094000+00:00",
+      "files": [
+        {
+          "filename": "morph.iy",
+          "url": "plugins/1584981436924956712/morph.iy",
+          "size": 5677,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1584913402680184943",
       "name": "iypluginstore",
