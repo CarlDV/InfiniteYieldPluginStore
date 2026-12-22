@@ -1,8 +1,31 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-14T22:42:36.852384+00:00",
-  "total": 605,
+  "updated_at": "2026-12-22T12:43:15.048954+00:00",
+  "total": 606,
   "plugins": [
+    {
+      "id": "1584913402680184943",
+      "name": "iypluginstore",
+      "author": "bao (lisan al-gaib)",
+      "date": "2026-12-22T12:40:01.466000+00:00",
+      "files": [
+        {
+          "filename": "iypluginstore.iy",
+          "url": "plugins/1584913402680184943/iypluginstore.iy",
+          "size": 865,
+          "is_plugin": true
+        },
+        {
+          "filename": "Screen_Recording_20260416_201445.mp4",
+          "url": "plugins/1584913402680184943/Screen_Recording_20260416_201445.mp4",
+          "size": 13502640,
+          "is_plugin": false
+        }
+      ],
+      "loadstring_urls": [
+        "https://raw.githubusercontent.com/CarlDV/InfiniteYieldPluginStore/refs/heads/main/loader.lua"
+      ]
+    },
     {
       "id": "1581962252511350835",
       "name": "jiggle",
@@ -87,7 +110,7 @@
     {
       "id": "1578930329736187964",
       "name": "ProjectUAI",
-      "author": "bao",
+      "author": "bao (lisan al-gaib)",
       "date": "2026-12-06T00:25:25.716000+00:00",
       "files": [
         {
@@ -785,7 +808,7 @@
     {
       "id": "1537428294553833562",
       "name": "ServerDirectory",
-      "author": "Pops",
+      "author": "Anti-Pops",
       "date": "2026-08-13T11:51:09.458000+00:00",
       "files": [
         {
@@ -1590,7 +1613,7 @@
     {
       "id": "1493008413389619240",
       "name": "UselessFactNotification",
-      "author": "Pops",
+      "author": "Anti-Pops",
       "date": "2026-04-12T22:02:24.507000+00:00",
       "files": [
         {
@@ -3278,7 +3301,7 @@
     {
       "id": "1153550910342037534",
       "name": "AnimationSpeed",
-      "author": "drakotried if he was blue",
+      "author": "drakotried",
       "date": "2023-09-19T04:39:28.965000+00:00",
       "files": [
         {
@@ -3584,7 +3607,7 @@
     {
       "id": "1071697250054578177",
       "name": "yttd",
-      "author": "Sleep Paralysis Polly",
+      "author": "Drake smiling",
       "date": "2023-02-05T07:42:15.585000+00:00",
       "files": [
         {
@@ -3704,7 +3727,7 @@
     {
       "id": "1054574569312239696",
       "name": "coinflip",
-      "author": "Sleep Paralysis Polly",
+      "author": "Drake smiling",
       "date": "2022-12-20T01:42:50.372000+00:00",
       "files": [
         {
