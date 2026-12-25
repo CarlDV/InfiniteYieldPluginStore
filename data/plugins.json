@@ -1,8 +1,38 @@
 {
-  "scraped_at": "2026-12-22T17:36:38.689092+00:00",
+  "scraped_at": "2026-12-25T17:04:09.890925+00:00",
   "channel_id": "551846012310782014",
-  "total_plugins": 607,
+  "total_plugins": 608,
   "plugins": [
+    {
+      "id": "1586065683526066403",
+      "name": "TapeMeasure",
+      "description": "# Tape Measure Plugin\nVisual Y height, dual X/Z max-range beams, global `(0, 0, 0)` reference line, and automatic cleanup on `AncestryChanged:Once`.\n\n**Commands:**\n-1. `tapemeasure` / `tape` — enables the visual tape measure and `BillboardGui` readout.\n-2. `tapemaximum [number|inf]` / `tapemax` — sets the max range for the X/Z beams (default `2048`).\n-3. `tapeglobal` — toggles the global `(0, 0, 0)` reference line and magnitude readout.\n-4. `tapelocal` — toggles the X and Z max-range beams and highlights overflow in red.\n-5. `untapemeasure` / `untape` — removes the beams, markers, and readout.\n-# || Gemini-AI made this.||",
+      "author": {
+        "name": "Agent666_0",
+        "username": "agent6660",
+        "avatar": "https://cdn.discordapp.com/avatars/1156654667095363595/89d8805e3a2f1bbfc8660dc5c3ea0095.png?size=1024"
+      },
+      "date": "2026-12-25T16:58:46.628000+00:00",
+      "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1586065683526066403",
+      "files": [
+        {
+          "filename": "br8zhnj.png",
+          "url": "plugins/1586065683526066403/br8zhnj.png",
+          "size": 287148,
+          "is_plugin": false
+        },
+        {
+          "filename": "TapeMeasure.iy",
+          "url": "plugins/1586065683526066403/TapeMeasure.iy",
+          "size": 12429,
+          "is_plugin": true
+        }
+      ],
+      "code_blocks": [],
+      "links": [],
+      "embeds": [],
+      "loadstring_urls": []
+    },
     {
       "id": "1584981436924956712",
       "name": "morph",
@@ -4241,7 +4271,7 @@
       "author": {
         "name": "Chillz",
         "username": ".chill.z.",
-        "avatar": "https://cdn.discordapp.com/avatars/1136569806389264405/cfd0139c59a45d29ad2db1135ff4e2a1.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1136569806389264405/de9dbb6bde59f1a245fc1a3396afd415.png?size=1024"
       },
       "date": "2025-07-26T19:32:14.132000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1398749776081588324",
@@ -4327,7 +4357,7 @@
       "author": {
         "name": "0xOffset",
         "username": "0xoffset_",
-        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/19f6f554226dd1ddcdc1e7b081b86182.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/a1f67514e656efbda0d51fe0e200585c.png?size=1024"
       },
       "date": "2025-04-30T12:29:39.171000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1367115685360173179",
@@ -4351,7 +4381,7 @@
       "author": {
         "name": "0xOffset",
         "username": "0xoffset_",
-        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/19f6f554226dd1ddcdc1e7b081b86182.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/a1f67514e656efbda0d51fe0e200585c.png?size=1024"
       },
       "date": "2025-04-30T03:00:32.999000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1366972465934499951",
@@ -4375,7 +4405,7 @@
       "author": {
         "name": "0xOffset",
         "username": "0xoffset_",
-        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/19f6f554226dd1ddcdc1e7b081b86182.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/a1f67514e656efbda0d51fe0e200585c.png?size=1024"
       },
       "date": "2025-04-30T02:21:16.329000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1366962581343961119",
@@ -4399,7 +4429,7 @@
       "author": {
         "name": "0xOffset",
         "username": "0xoffset_",
-        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/19f6f554226dd1ddcdc1e7b081b86182.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1321065566659940364/a1f67514e656efbda0d51fe0e200585c.png?size=1024"
       },
       "date": "2025-04-29T23:31:30.325000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1366919858146639892",
@@ -4677,7 +4707,7 @@
       "author": {
         "name": "simmon8800",
         "username": "simmon8800",
-        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/30c56ed17ceab4e7f01e12ef3c5be89b.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/581911428878041092/a_a3a9e0f04ba3157c803ac5de7b49665b.gif?size=1024"
       },
       "date": "2025-02-28T20:40:42.419000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1345133603377512564",
@@ -5441,9 +5471,9 @@
       "name": "AnimationSpeed",
       "description": "Animation speed looper (The same as animspeed but looped basically)\n\ncommands:\n```animspeedloop [numb]\nstopanimspeed```",
       "author": {
-        "name": "drakotried",
+        "name": "displayname",
         "username": "drakotried",
-        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/92a584eb673a4ab0db586f9390dbe599.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/1102028161451036773/5502dd8c0003b33e737cb2097a632084.png?size=1024"
       },
       "date": "2023-09-19T04:39:28.965000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/1153550910342037534",
@@ -7151,7 +7181,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2b6c72&is=6b2a1af2&hm=a3aa1816970ece04e393dd5f7a0cb351230386fbc2c54b6f2d5ad1b992a72a09&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2f60f2&is=6b2e0f72&hm=9f4825cb11b2e5fafe54390a36320a115e03b7840d0119cdddb57232c4df767b&"
           },
           "image": null,
           "video": null
@@ -7165,7 +7195,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2b6c89&is=6b2a1b09&hm=2f9fb7ec69f1733ce25180fc788435952b8bbbfbaca6e2ddfa87ac0847714b9e&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2f6109&is=6b2e0f89&hm=b8bec019b01c283dd0a67d7f4f5231563b8f089bb052a27d1a2c9f8feb31c0e6&"
           },
           "image": null,
           "video": null
@@ -8028,7 +8058,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2b6c72&is=6b2a1af2&hm=a3aa1816970ece04e393dd5f7a0cb351230386fbc2c54b6f2d5ad1b992a72a09&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574488498585610/25_23_38_12_oIiMlISm.gif?ex=6b2f60f2&is=6b2e0f72&hm=9f4825cb11b2e5fafe54390a36320a115e03b7840d0119cdddb57232c4df767b&"
           },
           "image": null,
           "video": null
@@ -8042,7 +8072,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2b6c89&is=6b2a1b09&hm=2f9fb7ec69f1733ce25180fc788435952b8bbbfbaca6e2ddfa87ac0847714b9e&"
+            "url": "https://media.discordapp.net/attachments/890082640307298334/891574583205957642/25_23_38_51_lZCNfjSB.gif?ex=6b2f6109&is=6b2e0f89&hm=b8bec019b01c283dd0a67d7f4f5231563b8f089bb052a27d1a2c9f8feb31c0e6&"
           },
           "image": null,
           "video": null
@@ -9415,7 +9445,7 @@
           "provider": null,
           "author": null,
           "thumbnail": {
-            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b2be6e5&is=6b2a9565&hm=300024f3d73825c27390bce03701fdb8bd1119e04941a25f4901ce75cb8f4fc7&"
+            "url": "https://media.discordapp.net/attachments/743950171121123469/791143332356685824/unknown.png?ex=6b2fdb65&is=6b2e89e5&hm=350c24efdb2107325183540eb1d109442d467123e12b5ba3997d0ed5c657e727&"
           },
           "image": null,
           "video": null
@@ -10177,7 +10207,7 @@
       "author": {
         "name": "sevie",
         "username": "sehvie",
-        "avatar": "https://cdn.discordapp.com/avatars/763528086271557643/a0d0bfa7ce35dc5febf073dc43ce1e6d.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/763528086271557643/708b4de7a18f91b79c81f1eb6856ea83.png?size=1024"
       },
       "date": "2020-10-31T19:29:06.615000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/772180369956012084",
@@ -14135,7 +14165,7 @@
       "author": {
         "name": "Stas",
         "username": "stasikmega",
-        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+        "avatar": "https://cdn.discordapp.com/avatars/505692973321682954/c0ddeb3cabe24630fa7fdaa2e7ab3a27.png?size=1024"
       },
       "date": "2020-03-08T11:18:53.004000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/686171076182671386",
@@ -14159,7 +14189,7 @@
       "author": {
         "name": "Stas",
         "username": "stasikmega",
-        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+        "avatar": "https://cdn.discordapp.com/avatars/505692973321682954/c0ddeb3cabe24630fa7fdaa2e7ab3a27.png?size=1024"
       },
       "date": "2020-03-08T10:58:46.420000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/686166015402704971",
@@ -14183,7 +14213,7 @@
       "author": {
         "name": "Stas",
         "username": "stasikmega",
-        "avatar": "https://cdn.discordapp.com/embed/avatars/1.png"
+        "avatar": "https://cdn.discordapp.com/avatars/505692973321682954/c0ddeb3cabe24630fa7fdaa2e7ab3a27.png?size=1024"
       },
       "date": "2020-03-08T10:58:45.897000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/686166013208952835",
@@ -15198,7 +15228,7 @@
       "author": {
         "name": "Alex the Great",
         "username": "redshank_peanut",
-        "avatar": "https://cdn.discordapp.com/avatars/267756801049493504/a64c787e4a3e9f7de6b72e5c1f84e08d.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/267756801049493504/b3a05c306949951bc816d7ec58043e25.png?size=1024"
       },
       "date": "2019-07-20T22:32:54.006000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/602266713219792928",
@@ -16217,7 +16247,7 @@
       "author": {
         "name": "Alex the Great",
         "username": "redshank_peanut",
-        "avatar": "https://cdn.discordapp.com/avatars/267756801049493504/a64c787e4a3e9f7de6b72e5c1f84e08d.png?size=1024"
+        "avatar": "https://cdn.discordapp.com/avatars/267756801049493504/b3a05c306949951bc816d7ec58043e25.png?size=1024"
       },
       "date": "2019-03-05T03:43:14.718000+00:00",
       "message_url": "https://discord.com/channels/503045718102114305/551846012310782014/552335288693686273",

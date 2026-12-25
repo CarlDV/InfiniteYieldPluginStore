@@ -1,8 +1,29 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-22T17:36:38.708033+00:00",
-  "total": 607,
+  "updated_at": "2026-12-25T17:04:09.912993+00:00",
+  "total": 608,
   "plugins": [
+    {
+      "id": "1586065683526066403",
+      "name": "TapeMeasure",
+      "author": "Agent666_0",
+      "date": "2026-12-25T16:58:46.628000+00:00",
+      "files": [
+        {
+          "filename": "br8zhnj.png",
+          "url": "plugins/1586065683526066403/br8zhnj.png",
+          "size": 287148,
+          "is_plugin": false
+        },
+        {
+          "filename": "TapeMeasure.iy",
+          "url": "plugins/1586065683526066403/TapeMeasure.iy",
+          "size": 12429,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1584981436924956712",
       "name": "morph",
@@ -3316,7 +3337,7 @@
     {
       "id": "1153550910342037534",
       "name": "AnimationSpeed",
-      "author": "drakotried",
+      "author": "displayname",
       "date": "2023-09-19T04:39:28.965000+00:00",
       "files": [
         {

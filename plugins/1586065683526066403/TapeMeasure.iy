@@ -1,0 +1,406 @@
+local showGlobal = true
+local showLocal = true
+local maxRange = 2048
+local activeMagBeam = nil
+local activeXBeam = nil
+local activeZBeam = nil
+
+local function getGuiParent()
+	if PARENT then
+		return PARENT
+	end
+	if gethui then
+		local ok, hui = pcall(gethui)
+		if ok and hui then
+			return hui
+		end
+	end
+	if Services and Services.CoreGui then
+		return Services.CoreGui
+	end
+	return PlayerGui
+end
+
+local Plugin = {
+	PluginName = "Tape Measure",
+	PluginDescription = "Dual X/Z max-range beams with global reference",
+	Commands = {
+		tapemeasure = {
+			ListName = "tapemeasure / tape",
+			Description = "Shows X and Z max beams plus global tape",
+			Aliases = { "tape" },
+			Function = function(args, speaker)
+				local localPlayer = Players.LocalPlayer
+				local character = localPlayer and localPlayer.Character
+				if not character then
+					return
+				end
+
+				local function getRootPart(char)
+					local humanoid = char:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.RootPart then
+						return humanoid.RootPart, humanoid
+					end
+					if char.PrimaryPart then
+						return char.PrimaryPart, humanoid
+					end
+					return char:FindFirstChild("HumanoidRootPart"), humanoid
+				end
+
+				local root, humanoid = getRootPart(character)
+				if not root then
+					return
+				end
+
+				local existing = workspace:FindFirstChild("VisualTapeMeasure")
+				if existing then
+					existing:Destroy()
+				end
+
+				local folder = Instance.new("Folder")
+				folder.Name = "VisualTapeMeasure"
+				folder.Parent = workspace
+
+				local function createAnchor(name)
+					local p = Instance.new("Part")
+					p.Name = name
+					p.Size = Vector3.new(0.2, 0.2, 0.2)
+					p.Transparency = 1
+					p.Anchored = true
+					p.CanCollide = false
+					p.CanQuery = false
+					p.CanTouch = false
+					p.CastShadow = false
+					p.Parent = folder
+					local a = Instance.new("Attachment")
+					a.Parent = p
+					return p, a
+				end
+
+				local originPart, originAtt = createAnchor("OriginAnchor")
+				originPart.Position = Vector3.new(0, 0, 0)
+
+				local zeroYPart, zeroYAtt = createAnchor("ZeroYAnchor")
+				local targetPart, targetAtt = createAnchor("TargetAnchor")
+				local xEndPart, xEndAtt = createAnchor("XEndAnchor")
+				local zEndPart, zEndAtt = createAnchor("ZEndAnchor")
+
+				local tapeBeam = Instance.new("Beam")
+				tapeBeam.Name = "HeightTape"
+				tapeBeam.Attachment0 = zeroYAtt
+				tapeBeam.Attachment1 = targetAtt
+				tapeBeam.FaceCamera = true
+				tapeBeam.Width0 = 0.22
+				tapeBeam.Width1 = 0.22
+				tapeBeam.LightEmission = 1
+				tapeBeam.LightInfluence = 0
+				tapeBeam.Parent = folder
+
+				local magBeam = Instance.new("Beam")
+				magBeam.Name = "GlobalInfiniteBeam"
+				magBeam.Attachment0 = originAtt
+				magBeam.Attachment1 = targetAtt
+				magBeam.FaceCamera = true
+				magBeam.Width0 = 0.08
+				magBeam.Width1 = 0.08
+				magBeam.Transparency = NumberSequence.new(0.35)
+				magBeam.LightEmission = 1
+				magBeam.LightInfluence = 0
+				magBeam.Color = ColorSequence.new(Color3.fromRGB(0, 170, 255))
+				magBeam.Enabled = showGlobal
+				magBeam.Parent = folder
+				activeMagBeam = magBeam
+
+				local xBeam = Instance.new("Beam")
+				xBeam.Name = "MaxXBeam"
+				xBeam.Attachment0 = targetAtt
+				xBeam.Attachment1 = xEndAtt
+				xBeam.FaceCamera = true
+				xBeam.Width0 = 0.32
+				xBeam.Width1 = 0.14
+				xBeam.LightEmission = 1
+				xBeam.LightInfluence = 0
+				xBeam.Color = ColorSequence.new(Color3.fromRGB(255, 140, 40))
+				xBeam.Enabled = showLocal
+				xBeam.Parent = folder
+				activeXBeam = xBeam
+
+				local zBeam = Instance.new("Beam")
+				zBeam.Name = "MaxZBeam"
+				zBeam.Attachment0 = targetAtt
+				zBeam.Attachment1 = zEndAtt
+				zBeam.FaceCamera = true
+				zBeam.Width0 = 0.32
+				zBeam.Width1 = 0.14
+				zBeam.LightEmission = 1
+				zBeam.LightInfluence = 0
+				zBeam.Color = ColorSequence.new(Color3.fromRGB(50, 255, 140))
+				zBeam.Enabled = showLocal
+				zBeam.Parent = folder
+				activeZBeam = zBeam
+
+				local zeroMarker = Instance.new("Part")
+				zeroMarker.Name = "ZeroMarker"
+				zeroMarker.Size = Vector3.new(1.5, 0.15, 1.5)
+				zeroMarker.Anchored = true
+				zeroMarker.CanCollide = false
+				zeroMarker.CanQuery = false
+				zeroMarker.CanTouch = false
+				zeroMarker.Material = Enum.Material.Neon
+				zeroMarker.Color = Color3.fromRGB(255, 215, 0)
+				zeroMarker.Parent = folder
+
+				local xMarker = Instance.new("Part")
+				xMarker.Name = "XMarker"
+				xMarker.Size = Vector3.new(1.0, 0.12, 1.0)
+				xMarker.Anchored = true
+				xMarker.CanCollide = false
+				xMarker.CanQuery = false
+				xMarker.CanTouch = false
+				xMarker.Material = Enum.Material.Neon
+				xMarker.Parent = folder
+
+				local zMarker = Instance.new("Part")
+				zMarker.Name = "ZMarker"
+				zMarker.Size = Vector3.new(1.0, 0.12, 1.0)
+				zMarker.Anchored = true
+				zMarker.CanCollide = false
+				zMarker.CanQuery = false
+				zMarker.CanTouch = false
+				zMarker.Material = Enum.Material.Neon
+				zMarker.Parent = folder
+
+				local billboard = Instance.new("BillboardGui")
+				billboard.Name = "TapeReadout"
+				billboard.Adornee = targetPart
+				billboard.Size = UDim2.new(0, 310, 0, 118)
+				billboard.StudsOffset = Vector3.new(3.2, 1.5, 0)
+				billboard.AlwaysOnTop = true
+				billboard.Parent = getGuiParent()
+
+				local label = Instance.new("TextLabel")
+				label.Size = UDim2.new(1, 0, 1, 0)
+				label.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+				label.BackgroundTransparency = 0.35
+				label.BorderSizePixel = 0
+				label.Font = Enum.Font.Code
+				label.TextSize = 13
+				label.TextColor3 = Color3.fromRGB(255, 255, 255)
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.TextYAlignment = Enum.TextYAlignment.Center
+				label.Parent = billboard
+
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0, 6)
+				corner.Parent = label
+
+				local padding = Instance.new("UIPadding")
+				padding.PaddingLeft = UDim.new(0, 8)
+				padding.Parent = label
+
+				local rayParams = RaycastParams.new()
+				rayParams.FilterType = Enum.RaycastFilterType.Exclude
+				rayParams.FilterDescendantsInstances = { character, folder }
+
+				local cleaned = false
+				local renderConn
+				local humConn
+				local charConn
+
+				local function cleanup()
+					if cleaned then
+						return
+					end
+					cleaned = true
+					if activeMagBeam == magBeam then
+						activeMagBeam = nil
+					end
+					if activeXBeam == xBeam then
+						activeXBeam = nil
+					end
+					if activeZBeam == zBeam then
+						activeZBeam = nil
+					end
+					if renderConn then
+						renderConn:Disconnect()
+						renderConn = nil
+					end
+					if humConn then
+						humConn:Disconnect()
+						humConn = nil
+					end
+					if charConn then
+						charConn:Disconnect()
+						charConn = nil
+					end
+					if folder then
+						folder:Destroy()
+						folder = nil
+					end
+					if billboard then
+						billboard:Destroy()
+						billboard = nil
+					end
+				end
+
+				if humanoid then
+					humConn = humanoid.AncestryChanged:Once(function(_, parent)
+						if not parent then
+							cleanup()
+						end
+					end)
+				end
+
+				charConn = character.AncestryChanged:Once(function(_, parent)
+					if not parent then
+						cleanup()
+					end
+				end)
+
+				renderConn = RunService.RenderStepped:Connect(function()
+					local currentRoot = getRootPart(character)
+					if not currentRoot or not currentRoot.Parent then
+						cleanup()
+						return
+					end
+
+					rayParams.FilterDescendantsInstances = { character, folder }
+
+					local pos = currentRoot.Position
+					local zeroYPos = Vector3.new(pos.X, 0, pos.Z)
+					local y = pos.Y
+					local absY = math.abs(y)
+
+					zeroYPart.Position = zeroYPos
+					zeroMarker.Position = zeroYPos
+					targetPart.Position = pos
+
+					local tapeColor = (y < 0) and Color3.fromRGB(255, 65, 65) or Color3.fromRGB(255, 215, 0)
+					tapeBeam.Color = ColorSequence.new(tapeColor)
+					zeroMarker.Color = tapeColor
+
+					local isInf = (maxRange == math.huge)
+					local rayDist = isInf and 50000 or maxRange
+					local signX = (pos.X >= 0) and 1 or -1
+					local signZ = (pos.Z >= 0) and 1 or -1
+
+					local hitX = workspace:Raycast(pos, Vector3.new(signX * rayDist, 0, 0), rayParams)
+					local distX = hitX and (pos - hitX.Position).Magnitude or rayDist
+					local overX = (not isInf) and (math.abs(pos.X) > maxRange or (hitX and distX >= maxRange - 0.05) or (not hitX))
+					local endX = hitX and hitX.Position or Vector3.new(pos.X + signX * rayDist, pos.Y, pos.Z)
+					xEndPart.Position = endX
+					xMarker.Position = endX
+
+					local colorX = overX and Color3.fromRGB(255, 55, 55) or Color3.fromRGB(255, 140, 40)
+					xBeam.Color = ColorSequence.new(colorX)
+					xBeam.Width0 = overX and 0.44 or 0.30
+					xBeam.Width1 = overX and 0.22 or 0.12
+					xMarker.Color = colorX
+					xMarker.Transparency = showLocal and 0 or 1
+
+					local hitZ = workspace:Raycast(pos, Vector3.new(0, 0, signZ * rayDist), rayParams)
+					local distZ = hitZ and (pos - hitZ.Position).Magnitude or rayDist
+					local overZ = (not isInf) and (math.abs(pos.Z) > maxRange or (hitZ and distZ >= maxRange - 0.05) or (not hitZ))
+					local endZ = hitZ and hitZ.Position or Vector3.new(pos.X, pos.Y, pos.Z + signZ * rayDist)
+					zEndPart.Position = endZ
+					zMarker.Position = endZ
+
+					local colorZ = overZ and Color3.fromRGB(255, 55, 55) or Color3.fromRGB(50, 255, 140)
+					zBeam.Color = ColorSequence.new(colorZ)
+					zBeam.Width0 = overZ and 0.44 or 0.30
+					zBeam.Width1 = overZ and 0.22 or 0.12
+					zMarker.Color = colorZ
+					zMarker.Transparency = showLocal and 0 or 1
+
+					local anyOver = overX or overZ
+					local maxLabel = isInf and "INF" or tostring(maxRange)
+					local globalMag = pos.Magnitude
+
+					local lines = {
+						string.format("Y: %.2f (|Y|: %.2f) | %s", y, absY, currentRoot.Name),
+					}
+
+					if showLocal then
+						table.insert(lines, string.format("X: %.2f / %s%s", pos.X, maxLabel, overX and " [OVER]" or ""))
+						table.insert(lines, string.format("Z: %.2f / %s%s", pos.Z, maxLabel, overZ and " [OVER]" or ""))
+					end
+
+					if showGlobal then
+						if isInf then
+							table.insert(lines, string.format("Global INF Mag: %.2f", globalMag))
+						else
+							table.insert(lines, string.format("Global Mag: %.2f | G/Max: %.2fx", globalMag, globalMag / math.max(maxRange, 0.0001)))
+						end
+					end
+
+					label.Text = table.concat(lines, "\n")
+					label.TextColor3 = anyOver and Color3.fromRGB(255, 120, 120) or Color3.fromRGB(255, 255, 255)
+				end)
+			end
+		},
+		tapemaximum = {
+			ListName = "tapemaximum [number|inf]",
+			Description = "Sets max X/Z beam range (default 2048)",
+			Aliases = { "tapemax" },
+			Function = function(args, speaker)
+				local raw = args[1]
+				if not raw or raw == "" then
+					maxRange = 2048
+					return
+				end
+				local lower = string.lower(raw)
+				if lower == "inf" or lower == "max" or lower == "unlimited" then
+					maxRange = math.huge
+					return
+				end
+				local num = tonumber(raw)
+				if num and num > 0 then
+					maxRange = num
+				else
+					maxRange = 2048
+				end
+			end
+		},
+		tapeglobal = {
+			ListName = "tapeglobal",
+			Description = "Toggles the infinite global reference beam",
+			Aliases = {},
+			Function = function(args, speaker)
+				showGlobal = not showGlobal
+				if activeMagBeam and activeMagBeam.Parent then
+					activeMagBeam.Enabled = showGlobal
+				end
+			end
+		},
+		tapelocal = {
+			ListName = "tapelocal",
+			Description = "Toggles the X and Z max-range beams",
+			Aliases = {},
+			Function = function(args, speaker)
+				showLocal = not showLocal
+				if activeXBeam and activeXBeam.Parent then
+					activeXBeam.Enabled = showLocal
+				end
+				if activeZBeam and activeZBeam.Parent then
+					activeZBeam.Enabled = showLocal
+				end
+			end
+		},
+		untapemeasure = {
+			ListName = "untapemeasure / untape",
+			Description = "Removes visual tape measure",
+			Aliases = { "untape" },
+			Function = function(args, speaker)
+				activeMagBeam = nil
+				activeXBeam = nil
+				activeZBeam = nil
+				local existing = workspace:FindFirstChild("VisualTapeMeasure")
+				if existing then
+					existing:Destroy()
+				end
+			end
+		}
+	}
+}
+
+return Plugin
