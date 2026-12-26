@@ -1,8 +1,35 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-25T17:04:09.912993+00:00",
-  "total": 608,
+  "updated_at": "2026-12-26T18:18:46.856941+00:00",
+  "total": 609,
   "plugins": [
+    {
+      "id": "1586073983756013752",
+      "name": "V1.1_TapeMeasure",
+      "author": "Agent666_0",
+      "date": "2026-12-25T17:31:45.557000+00:00",
+      "files": [
+        {
+          "filename": "7m3psb9.png",
+          "url": "plugins/1586073983756013752/7m3psb9.png",
+          "size": 722194,
+          "is_plugin": false
+        },
+        {
+          "filename": "pf975p4.png",
+          "url": "plugins/1586073983756013752/pf975p4.png",
+          "size": 680986,
+          "is_plugin": false
+        },
+        {
+          "filename": "V1.1_TapeMeasure.iy",
+          "url": "plugins/1586073983756013752/V1.1_TapeMeasure.iy",
+          "size": 12664,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1586065683526066403",
       "name": "TapeMeasure",
@@ -3337,7 +3364,7 @@
     {
       "id": "1153550910342037534",
       "name": "AnimationSpeed",
-      "author": "displayname",
+      "author": "drako",
       "date": "2023-09-19T04:39:28.965000+00:00",
       "files": [
         {
@@ -3643,7 +3670,7 @@
     {
       "id": "1071697250054578177",
       "name": "yttd",
-      "author": "Drake smiling",
+      "author": "General Tso Chicken",
       "date": "2023-02-05T07:42:15.585000+00:00",
       "files": [
         {
@@ -3763,7 +3790,7 @@
     {
       "id": "1054574569312239696",
       "name": "coinflip",
-      "author": "Drake smiling",
+      "author": "General Tso Chicken",
       "date": "2022-12-20T01:42:50.372000+00:00",
       "files": [
         {

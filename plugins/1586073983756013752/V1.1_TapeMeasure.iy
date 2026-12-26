@@ -1,0 +1,432 @@
+local showGlobal = true
+local showLocal = true
+local tapeMode = 1
+local maxRange = 2048
+local activeMagBeam = nil
+local activeAxisBeams = {}
+
+local function getGuiParent()
+	if PARENT then
+		return PARENT
+	end
+	if gethui then
+		local ok, hui = pcall(gethui)
+		if ok and hui then
+			return hui
+		end
+	end
+	if Services and Services.CoreGui then
+		return Services.CoreGui
+	end
+	return PlayerGui
+end
+
+local Plugin = {
+	PluginName = "Tape Measure",
+	PluginDescription = "Multi-mode tape measure with 4D laser level and visible axis markers",
+	Commands = {
+		tapemeasure = {
+			ListName = "tapemeasure / tape",
+			Description = "Shows visual tape measure and markers",
+			Aliases = { "tape" },
+			Function = function(args, speaker)
+				local localPlayer = Players.LocalPlayer
+				local character = localPlayer and localPlayer.Character
+				if not character then
+					return
+				end
+
+				local function getRootPart(char)
+					local humanoid = char:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.RootPart then
+						return humanoid.RootPart, humanoid
+					end
+					if char.PrimaryPart then
+						return char.PrimaryPart, humanoid
+					end
+					return char:FindFirstChild("HumanoidRootPart"), humanoid
+				end
+
+				local root, humanoid = getRootPart(character)
+				if not root then
+					return
+				end
+
+				local existing = workspace:FindFirstChild("VisualTapeMeasure")
+				if existing then
+					existing:Destroy()
+				end
+
+				local folder = Instance.new("Folder")
+				folder.Name = "VisualTapeMeasure"
+				folder.Parent = workspace
+
+				local function createAnchor(name)
+					local p = Instance.new("Part")
+					p.Name = name
+					p.Size = Vector3.new(0.2, 0.2, 0.2)
+					p.Transparency = 1
+					p.Anchored = true
+					p.CanCollide = false
+					p.CanQuery = false
+					p.CanTouch = false
+					p.CastShadow = false
+					p.Parent = folder
+					local a = Instance.new("Attachment")
+					a.Parent = p
+					return p, a
+				end
+
+				local function createMarker(name, size, color)
+					local p = Instance.new("Part")
+					p.Name = name
+					p.Size = size
+					p.Anchored = true
+					p.CanCollide = false
+					p.CanQuery = false
+					p.CanTouch = false
+					p.Material = Enum.Material.Neon
+					p.Color = color
+					p.Parent = folder
+					return p
+				end
+
+				local originPart, originAtt = createAnchor("OriginAnchor")
+				originPart.Position = Vector3.new(0, 0, 0)
+
+				local zeroYPart, zeroYAtt = createAnchor("ZeroYAnchor")
+				local targetPart, targetAtt = createAnchor("TargetAnchor")
+
+				local dirs = {
+					XP = Vector3.new(1, 0, 0),
+					XN = Vector3.new(-1, 0, 0),
+					YP = Vector3.new(0, 1, 0),
+					YN = Vector3.new(0, -1, 0),
+					ZP = Vector3.new(0, 0, 1),
+					ZN = Vector3.new(0, 0, -1),
+				}
+
+				local anchors = {}
+				local markers = {}
+				local beams = {}
+				activeAxisBeams = {}
+
+				for key in pairs(dirs) do
+					local endPart, endAtt = createAnchor(key .. "Anchor")
+					anchors[key] = { part = endPart, att = endAtt }
+
+					local marker = createMarker(key .. "Marker", Vector3.new(1.3, 1.3, 1.3), Color3.fromRGB(50, 255, 140))
+					markers[key] = marker
+
+					local beam = Instance.new("Beam")
+					beam.Name = key .. "Beam"
+					beam.Attachment0 = targetAtt
+					beam.Attachment1 = endAtt
+					beam.FaceCamera = true
+					beam.Width0 = 0.28
+					beam.Width1 = 0.14
+					beam.LightEmission = 1
+					beam.LightInfluence = 0
+					beam.Parent = folder
+					beams[key] = beam
+					table.insert(activeAxisBeams, beam)
+				end
+
+				local zeroMarker = createMarker("ZeroMarker", Vector3.new(1.8, 0.25, 1.8), Color3.fromRGB(255, 215, 0))
+				local originMarker = createMarker("OriginMarker", Vector3.new(1.6, 1.6, 1.6), Color3.fromRGB(0, 170, 255))
+
+				local tapeBeam = Instance.new("Beam")
+				tapeBeam.Name = "HeightTape"
+				tapeBeam.Attachment0 = zeroYAtt
+				tapeBeam.Attachment1 = targetAtt
+				tapeBeam.FaceCamera = true
+				tapeBeam.Width0 = 0.24
+				tapeBeam.Width1 = 0.24
+				tapeBeam.LightEmission = 1
+				tapeBeam.LightInfluence = 0
+				tapeBeam.Parent = folder
+
+				local magBeam = Instance.new("Beam")
+				magBeam.Name = "GlobalInfiniteBeam"
+				magBeam.Attachment0 = originAtt
+				magBeam.Attachment1 = targetAtt
+				magBeam.FaceCamera = true
+				magBeam.Width0 = 0.10
+				magBeam.Width1 = 0.10
+				magBeam.Transparency = NumberSequence.new(0.30)
+				magBeam.LightEmission = 1
+				magBeam.LightInfluence = 0
+				magBeam.Color = ColorSequence.new(Color3.fromRGB(0, 170, 255))
+				magBeam.Enabled = showGlobal
+				magBeam.Parent = folder
+				activeMagBeam = magBeam
+
+				local billboard = Instance.new("BillboardGui")
+				billboard.Name = "TapeReadout"
+				billboard.Adornee = targetPart
+				billboard.Size = UDim2.new(0, 360, 0, 148)
+				billboard.StudsOffset = Vector3.new(3.2, 1.5, 0)
+				billboard.AlwaysOnTop = true
+				billboard.Parent = getGuiParent()
+
+				local label = Instance.new("TextLabel")
+				label.Size = UDim2.new(1, 0, 1, 0)
+				label.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+				label.BackgroundTransparency = 0.35
+				label.BorderSizePixel = 0
+				label.Font = Enum.Font.Code
+				label.TextSize = 13
+				label.TextColor3 = Color3.fromRGB(255, 255, 255)
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.TextYAlignment = Enum.TextYAlignment.Center
+				label.Parent = billboard
+
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0, 6)
+				corner.Parent = label
+
+				local padding = Instance.new("UIPadding")
+				padding.PaddingLeft = UDim.new(0, 8)
+				padding.Parent = label
+
+				local rayParams = RaycastParams.new()
+				rayParams.FilterType = Enum.RaycastFilterType.Exclude
+				rayParams.FilterDescendantsInstances = { character, folder }
+
+				local cleaned = false
+				local renderConn
+				local humConn
+				local charConn
+
+				local function cleanup()
+					if cleaned then
+						return
+					end
+					cleaned = true
+					if activeMagBeam == magBeam then
+						activeMagBeam = nil
+					end
+					table.clear(activeAxisBeams)
+					if renderConn then
+						renderConn:Disconnect()
+						renderConn = nil
+					end
+					if humConn then
+						humConn:Disconnect()
+						humConn = nil
+					end
+					if charConn then
+						charConn:Disconnect()
+						charConn = nil
+					end
+					if folder then
+						folder:Destroy()
+						folder = nil
+					end
+					if billboard then
+						billboard:Destroy()
+						billboard = nil
+					end
+				end
+
+				if humanoid then
+					humConn = humanoid.AncestryChanged:Once(function(_, parent)
+						if not parent then
+							cleanup()
+						end
+					end)
+				end
+
+				charConn = character.AncestryChanged:Once(function(_, parent)
+					if not parent then
+						cleanup()
+					end
+				end)
+
+				renderConn = RunService.RenderStepped:Connect(function()
+					local currentRoot = getRootPart(character)
+					if not currentRoot or not currentRoot.Parent then
+						cleanup()
+						return
+					end
+
+					rayParams.FilterDescendantsInstances = { character, folder }
+
+					local pos = currentRoot.Position
+					local isMirror = (tapeMode == 2)
+					local isLaser4D = (tapeMode == 3)
+
+					local viewPos = isMirror and Vector3.new(-pos.X, -pos.Y, -pos.Z) or pos
+					local zeroYPos = Vector3.new(pos.X, 0, pos.Z)
+
+					zeroYPart.Position = zeroYPos
+					zeroMarker.Position = zeroYPos
+					targetPart.Position = pos
+
+					originMarker.Transparency = showGlobal and 0 or 1
+
+					local tapeColor = (viewPos.Y < 0) and Color3.fromRGB(255, 65, 65) or Color3.fromRGB(255, 215, 0)
+					tapeBeam.Color = ColorSequence.new(tapeColor)
+					zeroMarker.Color = tapeColor
+
+					local isInf = (maxRange == math.huge)
+					local rayDist = isInf and 50000 or maxRange
+
+					local activeKeys
+					if isLaser4D then
+						activeKeys = { "XP", "XN", "YP", "YN", "ZP", "ZN" }
+					else
+						local xKey = (pos.X >= 0) and "XP" or "XN"
+						local zKey = (pos.Z >= 0) and "ZP" or "ZN"
+						activeKeys = { xKey, zKey }
+					end
+
+					local activeSet = {}
+					for _, k in ipairs(activeKeys) do
+						activeSet[k] = true
+					end
+
+					local anyOver = false
+					local distMap = {}
+
+					for key, dirVec in pairs(dirs) do
+						local beam = beams[key]
+						local marker = markers[key]
+						local endPart = anchors[key].part
+
+						local enabled = showLocal and (activeSet[key] == true)
+						beam.Enabled = enabled
+						marker.Transparency = enabled and 0 or 1
+
+						if enabled then
+							local hit = workspace:Raycast(pos, dirVec * rayDist, rayParams)
+							local dist = hit and (pos - hit.Position).Magnitude or rayDist
+							local over = (not isInf) and ((not hit) or dist >= maxRange - 0.05)
+							local endPos = hit and hit.Position or (pos + dirVec * rayDist)
+
+							endPart.Position = endPos
+							marker.Position = endPos
+							distMap[key] = dist
+
+							if over then
+								anyOver = true
+							end
+
+							local baseColor = isLaser4D and Color3.fromRGB(50, 255, 140) or Color3.fromRGB(255, 140, 40)
+							if key == "ZP" or key == "ZN" then
+								baseColor = isLaser4D and Color3.fromRGB(50, 255, 140) or Color3.fromRGB(50, 255, 140)
+							end
+							local col = over and Color3.fromRGB(255, 55, 55) or baseColor
+							beam.Color = ColorSequence.new(col)
+							beam.Width0 = over and 0.44 or (isLaser4D and 0.36 or 0.30)
+							beam.Width1 = over and 0.22 or 0.14
+							marker.Color = col
+						end
+					end
+
+					local maxLabel = isInf and "INF" or tostring(maxRange)
+					local diffX = viewPos.X - (-viewPos.X)
+					local diffY = viewPos.Y - (-viewPos.Y)
+					local diffZ = viewPos.Z - (-viewPos.Z)
+
+					local lines = {
+						string.format("Mode: %d | Y: %.2f (-Y: %.2f)", tapeMode, viewPos.Y, -viewPos.Y),
+					}
+
+					if showLocal then
+						table.insert(lines, string.format("X: %.2f (-X: %.2f) / %s", viewPos.X, -viewPos.X, maxLabel))
+						table.insert(lines, string.format("Z: %.2f (-Z: %.2f) / %s", viewPos.Z, -viewPos.Z, maxLabel))
+						table.insert(lines, string.format("dX: %.2f | dY: %.2f | dZ: %.2f", diffX, diffY, diffZ))
+					end
+
+					if showGlobal then
+						local mag = viewPos.Magnitude
+						if isInf then
+							table.insert(lines, string.format("Global INF Mag: %.2f", mag))
+						else
+							table.insert(lines, string.format("Global Mag: %.2f | G/Max: %.2fx", mag, mag / math.max(maxRange, 0.0001)))
+						end
+					end
+
+					label.Text = table.concat(lines, "\n")
+					label.TextColor3 = anyOver and Color3.fromRGB(255, 120, 120) or Color3.fromRGB(255, 255, 255)
+				end)
+			end
+		},
+		tapemode = {
+			ListName = "tapemode [1|2|3]",
+			Description = "1: normal, 2: mirror (-X/-Y/-Z), 3: 4D laser 6-axis",
+			Aliases = {},
+			Function = function(args, speaker)
+				local n = tonumber(args[1])
+				if n == 1 or n == 2 or n == 3 then
+					tapeMode = n
+				else
+					tapeMode = (tapeMode % 3) + 1
+				end
+			end
+		},
+		tapemaximum = {
+			ListName = "tapemaximum [number|inf]",
+			Description = "Sets max ray range (default 2048)",
+			Aliases = { "tapemax" },
+			Function = function(args, speaker)
+				local raw = args[1]
+				if not raw or raw == "" then
+					maxRange = 2048
+					return
+				end
+				local lower = string.lower(raw)
+				if lower == "inf" or lower == "max" or lower == "unlimited" then
+					maxRange = math.huge
+					return
+				end
+				local num = tonumber(raw)
+				if num and num > 0 then
+					maxRange = num
+				else
+					maxRange = 2048
+				end
+			end
+		},
+		tapeglobal = {
+			ListName = "tapeglobal",
+			Description = "Toggles the infinite global reference beam",
+			Aliases = {},
+			Function = function(args, speaker)
+				showGlobal = not showGlobal
+				if activeMagBeam and activeMagBeam.Parent then
+					activeMagBeam.Enabled = showGlobal
+				end
+			end
+		},
+		tapelocal = {
+			ListName = "tapelocal",
+			Description = "Toggles local axis beams and markers",
+			Aliases = {},
+			Function = function(args, speaker)
+				showLocal = not showLocal
+				for _, beam in ipairs(activeAxisBeams) do
+					if beam and beam.Parent then
+						beam.Enabled = showLocal
+					end
+				end
+			end
+		},
+		untapemeasure = {
+			ListName = "untapemeasure / untape",
+			Description = "Removes visual tape measure",
+			Aliases = { "untape" },
+			Function = function(args, speaker)
+				activeMagBeam = nil
+				table.clear(activeAxisBeams)
+				local existing = workspace:FindFirstChild("VisualTapeMeasure")
+				if existing then
+					existing:Destroy()
+				end
+			end
+		}
+	}
+}
+
+return Plugin
