@@ -1,0 +1,54 @@
+/** The API reference and the help page. */
+@layer page {
+  .docs { display: grid; grid-template-columns: 13rem minmax(0, 46rem); justify-content: center; gap: clamp(2rem, 6vw, 6rem); padding: clamp(2.5rem, 7vw, 5rem) var(--gutter) 6rem; }
+  .docs__nav { position: sticky; top: 2rem; align-self: start; }
+  .docs__nav h2 { margin-bottom: .4rem; font-size: 1rem; }
+  .docs__nav ul + h2 { margin-top: 1.5rem; }
+  .docs__nav a { display: block; padding: .3rem 0; color: var(--muted); text-decoration: none; }
+  .docs__nav a:hover { color: var(--fg); }
+  .docs__nav a[aria-current] { color: var(--fg); font-weight: 700; }
+  .docs__body { min-width: 0; }
+  .lede { margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.5; }
+  .docs section { margin-top: 3.5rem; scroll-margin-top: 1.5rem; }
+  .docs section > h2 { font-size: 1.75rem; font-stretch: 112%; }
+  .docs section > * + * { margin-top: 1rem; }
+  .docs h3 { font-size: 1.15rem; }
+  .docs section > * + h3 { margin-top: 1.75rem; }
+  .docs :is(section, .answer) > :is(ul, ol) { display: grid; gap: .5rem; padding-left: 1.4rem; }
+  .docs :is(section, .answer) > ul { list-style: disc; }
+  .docs :is(section, .answer) > ol { list-style: decimal; }
+  .endpoint { display: block; padding: .8rem 1rem; border-radius: var(--radius); background: var(--sunken); font-family: var(--mono); overflow-wrap: anywhere; }
+  .endpoint b { margin-right: .6rem; color: var(--ok); font-weight: 500; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th { padding: .4rem 1rem .4rem 0; border-bottom: 2px solid var(--line-strong); }
+  td { padding: .6rem 1rem .6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  .note { padding: 1rem 1.15rem; border-radius: var(--radius); background: var(--raised); }
+  .note--warn strong:first-child { color: var(--warn); }
+
+  .videos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .videos video { width: 100%; height: 17rem; border-radius: var(--radius); background: #000; }
+  .videos h3 { margin-top: .75rem; }
+  .videos p { color: var(--muted); }
+  .question__head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+  .question__head h2 { font-size: 1.5rem; }
+  .question__head button { flex: none; padding-top: .35rem; }
+
+  .executors { display: grid; }
+  .executor { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr auto; align-items: baseline; gap: .25rem 1rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+  .executor small { display: block; color: var(--muted); }
+  .executor a { color: inherit; font-weight: 600; }
+  .executor .is-ok { color: var(--ok); font-weight: 600; }
+  .executor .is-old { color: var(--warn); font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .docs { grid-template-columns: minmax(0, 1fr); }
+    .docs__nav { position: static; }
+    .docs__nav ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  }
+  @media (max-width: 560px) {
+    .videos { grid-template-columns: 1fr; }
+    .executor { grid-template-columns: 1fr auto; }
+  }
+}

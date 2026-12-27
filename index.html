@@ -1,302 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Infinite Yield Plugins</title>
-    <meta name="description" content="Browse community plugins for Infinite Yield. Discover, download and install plugins easily.">
-
-    <!-- Open Graph / Discord Embed Meta Tags -->
-    <meta property="og:title" content="Infinite Yield Plugins">
-    <meta property="og:description"
-        content="Browse community plugins for the Infinite Yield admin script. Discover and download plugins easily!">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://iyplugins.pages.dev/">
-    <meta property="og:image" content="https://iyplugins.pages.dev/emb/emb.webp">
-    <meta name="theme-color" content="#0a0a0a">
-
-    <!-- Twitter Meta Tags -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Infinite Yield Plugins">
-    <meta name="twitter:description"
-        content="Browse community plugins for the Infinite Yield admin script. Discover and download plugins easily!">
-    <meta name="twitter:image" content="https://iyplugins.pages.dev/emb/emb.webp">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/animations.css">
-    <link rel="shortcut icon" href="assets/Logo_Small.png" type="image/x-icon">
-    <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('iy-theme');
-                document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-            } catch (e) {
-                document.documentElement.dataset.theme = 'dark';
-            }
-        })();
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinite Yield Plugins</title>
+  <meta name="description" content="Browse every community plugin for the Infinite Yield admin script in 3D, then copy, download and install them.">
+  <meta property="og:title" content="Infinite Yield Plugins">
+  <meta property="og:description" content="Browse every community plugin for the Infinite Yield admin script in 3D, then copy, download and install them.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://iyplugins.pages.dev/">
+  <meta property="og:image" content="https://iyplugins.pages.dev/emb/emb.webp">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#242425">
+  <script>try { if (localStorage.getItem('iy-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/store.css">
+  <link rel="preload" href="data/plugins.json" as="fetch" crossorigin>
+  <script type="module" src="js/site.js"></script>
+  <script type="module" src="js/home.js"></script>
 </head>
-
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-current="page"><svg class="icon" width="34" height="20" aria-hidden="true"><use href="assets/icons.svg#loop"/></svg>Plugins</a>
+    <nav aria-label="Site">
+      <a href="/" aria-current="page">Store</a>
+      <a href="authors.html">Authors</a>
+      <a href="maker.html">Maker</a>
+      <a href="api.html">API</a>
+      <a href="tutorial.html">Help</a>
+    </nav>
+    <button class="icon-button theme-switch" type="button" aria-label="Switch theme"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="assets/icons.svg#theme"/></svg></button>
+  </header>
 
-    <header>
-        <div class="header-inner">
-            <div class="header-left">
-                <a class="logo" href="/">
-                    <img src="assets/Logo_Small.png" alt="Infinite Yield Plugins" class="brand-logo">
-                    <span>Plugins</span>
-                </a>
-                <span id="plugin-count" class="plugin-count"></span>
-                <span id="header-updated" class="header-updated"></span>
-            </div>
-            <nav class="header-nav" aria-label="Site navigation">
-                <div class="header-links" id="header-links">
-                    <a href="authors.html" class="h-link" title="Authors">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                        <span class="nav-label">Authors</span>
-                    </a>
-                    <a href="maker.html" class="h-link" title="Plugin Maker">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                        </svg>
-                        <span class="nav-label">Maker</span>
-                    </a>
-                    <a href="api.html" class="h-link" title="API Docs">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6"></polyline>
-                            <polyline points="8 6 2 12 8 18"></polyline>
-                        </svg>
-                        <span class="nav-label">API</span>
-                    </a>
-                    <a href="tutorial.html" class="h-link" title="Help & FAQ">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
-                        <span class="nav-label">Help</span>
-                    </a>
-                    <button class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">
-                        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                        </svg>
-                    </button>
-                    <div class="h-divider"></div>
-                    <a href="https://discord.gg/78ZuWSq" target="_blank" rel="noopener" class="h-link h-icon"
-                        title="IY Discord">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                            <path
-                                d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
-                        </svg>
-                    </a>
-                    <a href="https://github.com/CarlDV/InfiniteYieldPluginStore" target="_blank" rel="noopener"
-                        class="h-link h-icon" title="Store Repo">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                            <path
-                                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                        </svg>
-                    </a>
-                    <a href="https://github.com/EdgeIY/infiniteyield" target="_blank" rel="noopener" class="h-link h-icon"
-                        title="IY GitHub">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                            <path
-                                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                        </svg>
-                    </a>
-                </div>
-            </nav>
+  <main id="main">
+    <section class="stage" id="stage" aria-label="3D view of the catalogue">
+      <canvas id="scene" tabindex="0" role="img" aria-label="Every plugin as a slab, arranged in 3D. Use the arrow keys to turn it and plus or minus to zoom. The same plugins are listed below."></canvas>
+      <div class="stage__labels" id="labels" aria-hidden="true"></div>
+      <div class="stage__intro">
+        <h1>Infinite Yield plugins</h1>
+        <p id="about">Loading the catalogue…</p>
+        <p class="stage__hint" id="hint">Drag to look around. Select a slab to open it.</p>
+      </div>
+      <div class="stage__tools">
+        <fieldset class="shapes" id="shapes">
+          <legend class="sr-only">Arrange the plugins</legend>
+          <label><input type="radio" name="shape" value="loop" checked>Loop</label>
+          <label><input type="radio" name="shape" value="timeline">Timeline</label>
+          <label><input type="radio" name="shape" value="authors">Authors</label>
+          <label><input type="radio" name="shape" value="wall">A to Z</label>
+          <label><input type="radio" name="shape" value="galaxy">Galaxy</label>
+        </fieldset>
+        <div class="zoom">
+          <button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#minus"/></svg></button>
+          <button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg></button>
+          <button class="icon-button" id="zoom-reset" type="button" aria-label="Reset the view"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#reset"/></svg></button>
         </div>
-    </header>
+      </div>
+      <div class="tip" id="tip" aria-hidden="true" hidden></div>
+    </section>
 
-    <div id="content-area">
-        <main class="home">
-            <section class="home-intro">
-                <p class="eyebrow">Infinite Yield</p>
-                <h1>Community plugins</h1>
-                <p class="lede">Browse, install and remix plugins made by the community. Free, open and updated
-                    continuously.</p>
-                <dl class="intro-stats">
-                    <div class="intro-stat">
-                        <dt>Plugins</dt>
-                        <dd id="stat-count">–</dd>
-                    </div>
-                    <div class="intro-stat">
-                        <dt>Authors</dt>
-                        <dd id="stat-authors">–</dd>
-                    </div>
-                    <div class="intro-stat">
-                        <dt>Updated</dt>
-                        <dd id="stat-updated">–</dd>
-                    </div>
-                </dl>
-            </section>
-
-            <section class="browse">
-                <aside class="browse-rail" aria-label="Browse controls">
-                    <div class="rail-block">
-                        <span class="rail-label">Type</span>
-                        <div class="chip-row" id="type-filters" role="group" aria-label="Filter by type">
-                            <button class="chip is-active" type="button" data-filter="all">All</button>
-                            <button class="chip" type="button" data-filter="code">Code</button>
-                            <button class="chip" type="button" data-filter="video">Video</button>
-                            <button class="chip" type="button" data-filter="image">Image</button>
-                            <button class="chip" type="button" data-filter="link">Links</button>
-                            <button class="chip" type="button" data-filter="loadstring">Loadstring</button>
-                        </div>
-                    </div>
-
-                    <div class="rail-block">
-                        <span class="rail-label">Sort</span>
-                        <div class="custom-select" id="sort-custom" data-target="sort">
-                            <button class="select-btn" type="button" aria-haspopup="listbox">
-                                <span class="select-val">Newest</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="6 9 12 15 18 9"></polyline>
-                                </svg>
-                            </button>
-                            <div class="select-dropdown">
-                                <div class="select-option selected" data-value="newest">Newest</div>
-                                <div class="select-option" data-value="oldest">Oldest</div>
-                                <div class="select-option" data-value="name">A–Z</div>
-                            </div>
-                            <select id="sort" style="display: none;">
-                                <option value="newest">Newest</option>
-                                <option value="oldest">Oldest</option>
-                                <option value="name">A–Z</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="rail-block rail-foot">
-                        <button class="dl-all-btn" id="dl-all">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            Download all (.zip)
-                        </button>
-                        <a class="btn btn-primary rail-cta" href="maker.html">Build a plugin</a>
-                        <a class="btn btn-secondary rail-cta" href="tutorial.html">How to install</a>
-                    </div>
-                </aside>
-
-                <div class="results">
-                    <div class="search-bar">
-                        <div class="search-wrap">
-                            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2">
-                                <circle cx="11" cy="11" r="8" />
-                                <path d="m21 21-4.35-4.35" />
-                            </svg>
-                            <input type="text" id="search" placeholder="Search plugins, authors, or author:name"
-                                autocomplete="off" spellcheck="false">
-                            <kbd class="search-kbd">/</kbd>
-                        </div>
-                    </div>
-
-                    <div class="results-head">
-                        <p class="results-count" id="result-count">Loading…</p>
-                        <div class="view-toggle" id="view-toggle" role="group" aria-label="Layout">
-                            <button class="view-btn is-active" type="button" data-view="grid" title="Grid view"
-                                aria-label="Grid view">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                                </svg>
-                            </button>
-                            <button class="view-btn" type="button" data-view="list" title="List view"
-                                aria-label="List view">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round">
-                                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="grid" id="grid"></div>
-                    <div id="load-more"></div>
-
-                    <div class="status hidden" id="empty">No plugins found. Try a different search or filter.</div>
-                    <div class="status" id="loading">Loading plugins…</div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Modal -->
-        <div class="overlay hidden" id="overlay">
-            <div class="modal" id="modal" role="dialog" aria-modal="true">
-                <div class="modal-top">
-                    <div class="modal-head">
-                        <div class="m-avatar" id="m-avatar"></div>
-                        <div class="m-meta">
-                            <h2 id="m-title"></h2>
-                            <div class="m-info">
-                                <span id="m-author"></span>
-                                <span class="sep"></span>
-                                <span id="m-date"></span>
-                                <a id="m-msg-link" href="#" target="_blank" rel="noopener" class="msg-btn hidden">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                        <polyline points="15 3 21 3 21 9"></polyline>
-                                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                                    </svg>
-                                    Discord Message
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="close-btn" id="m-close" aria-label="Close">&times;</button>
-                </div>
-                <div class="modal-body" id="m-body"></div>
-            </div>
+    <search class="finder">
+      <div class="finder__inner">
+        <div class="search">
+          <svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#search"/></svg>
+          <input class="input" id="search" type="search" placeholder="Search by name, author or what it does" aria-label="Search plugins" autocomplete="off" spellcheck="false">
         </div>
+        <select class="select" id="type" aria-label="Show plugins with">
+          <option value="all">All plugins</option>
+          <option value="image">With screenshots</option>
+          <option value="video">With video</option>
+          <option value="code">With code samples</option>
+          <option value="link">With links</option>
+          <option value="loadstring">Loading remote code</option>
+        </select>
+        <select class="select" id="sort" aria-label="Sort by">
+          <option value="best">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name</option>
+          <option value="size">Largest file</option>
+        </select>
+      </div>
+    </search>
+
+    <section class="catalogue" aria-labelledby="count">
+      <div class="catalogue__head">
+        <h2 id="count" aria-live="polite">Loading…</h2>
+        <button class="btn" id="download-all" type="button"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-label>Download all as .zip</span></button>
+      </div>
+      <ul class="cards" id="cards"></ul>
+      <div class="nothing" id="nothing" hidden>
+        <h3 id="nothing-text">No plugin matches.</h3>
+        <button class="btn" id="clear" type="button">Show every plugin</button>
+      </div>
+      <div id="more"></div>
+      <noscript><p>The catalogue needs JavaScript. The raw list is at <a href="data/api.json">data/api.json</a>.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <p>A community project, not affiliated with Infinite Yield or EdgeIY.</p>
+      <ul>
+        <li><a href="https://discord.gg/78ZuWSq" target="_blank" rel="noopener">Infinite Yield Discord</a></li>
+        <li><a href="https://github.com/EdgeIY/infiniteyield" target="_blank" rel="noopener">Infinite Yield source</a></li>
+        <li><a href="https://github.com/CarlDV/InfiniteYieldPluginStore" target="_blank" rel="noopener">This site's source</a></li>
+      </ul>
     </div>
-
-    <footer class="site-footer">
-        <p>Not affiliated with EdgeIY. · <a
-                href="https://github.com/CarlDV/InfiniteYieldPluginStore" target="_blank" rel="noopener">Source</a> · <a
-                href="https://discord.gg/78ZuWSq" target="_blank" rel="noopener">Discord</a></p>
-    </footer>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="js/dialog.js?v=4"></script>
-    <script src="js/app.js?v=4"></script>
-    <script src="js/router.js?v=4"></script>
+  </footer>
 </body>
-
 </html>
