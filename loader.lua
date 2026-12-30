@@ -121,6 +121,8 @@ local function fetchPluginFile(file)
     return body
 end
 
+local IMAGE_FOLDER = "iy_store_images"
+
 -- Keyed on the whole URL: many images share a file name or carry a query string.
 local function imagePath(url)
     local hash = 5381
@@ -128,28 +130,53 @@ local function imagePath(url)
         hash = (hash * 33 + url:byte(i)) % 4294967296
     end
     local ext = url:gsub("[?#].*$", ""):match("%.(%w+)$") or "png"
-    return string.format("iy_store_%08x.%s", hash, ext)
+    local folder = isfolder and isfolder(IMAGE_FOLDER) and IMAGE_FOLDER .. "/" or "iy_store_"
+    return string.format("%s%08x.%s", folder, hash, ext)
 end
+
+pcall(function()
+    if not isfolder(IMAGE_FOLDER) then makefolder(IMAGE_FOLDER) end
+end)
 
 local function isPicture(data)
     return data:sub(1, 4) == "\137PNG" or data:sub(1, 3) == "\255\216\255"
 end
 
-local function applyImage(url, targets, onFail)
+-- Each picture is fetched once: an asset, false when it can't be shown, or the callbacks waiting for it.
+local images = {}
+local function loadImage(url, done)
+    local known = images[url]
+    if type(known) == "table" then
+        table.insert(known, done)
+        return
+    elseif known ~= nil then
+        done(known or nil)
+        return
+    end
+    images[url] = { done }
     task.spawn(function()
-        local ok = pcall(function()
+        local ok, asset = pcall(function()
             local path = imagePath(url)
             if not isfile(path) then
                 local data = assert(fetch(url))
                 assert(isPicture(data), "not a picture")
                 writefile(path, data)
             end
-            local asset = getcustomasset(path)
-            for _, target in ipairs(targets) do
-                target.Image = asset
-            end
+            return getcustomasset(path)
         end)
-        if not ok and onFail then onFail() end
+        local waiting = images[url]
+        images[url] = ok and asset or false
+        for _, callback in ipairs(waiting) do pcall(callback, ok and asset or nil) end
+    end)
+end
+
+local function applyImage(url, targets, onFail)
+    loadImage(url, function(asset)
+        if not asset then
+            if onFail then onFail() end
+            return
+        end
+        for _, target in ipairs(targets) do target.Image = asset end
     end)
 end
 
@@ -188,9 +215,13 @@ do
     C.muted = mix(C.text, C.panel, 0.35)
     C.rowHover = mix(C.panel, C.button, 0.4)
     C.buttonHover = mix(C.button, C.text, 0.15)
-    C.mainHover = mix(C.text, C.back, 0.15)
     -- Whichever of the two text colours can be read on a button.
     C.buttonText = math.abs(light(C.text) - light(C.button)) >= math.abs(light(second) - light(C.button)) and C.text or second
+    -- The red of the Infinite Yield logo, dark enough for white text.
+    C.accent = Color3.fromRGB(200, 56, 53)
+    C.accentHover = Color3.fromRGB(219, 74, 70)
+    C.onAccent = Color3.fromRGB(255, 255, 255)
+    C.isLight = light(C.back) > 0.5
     C.warn = light(C.panel) < 0.5 and Color3.fromRGB(242, 183, 92) or Color3.fromRGB(140, 80, 0)
 end
 
@@ -309,6 +340,13 @@ local function formatBytes(bytes)
     return string.format("%.1f MB", bytes / 1024 / 1024)
 end
 
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+local function formatDate(iso)
+    local year, month, day = tostring(iso):match("^(%d+)%-(%d+)%-(%d+)")
+    local name = MONTHS[tonumber(month)]
+    return name and name .. " " .. tonumber(day) .. ", " .. year or "Unknown date"
+end
+
 local function plural(count, one)
     return count .. " " .. one .. (count == 1 and "" or "s")
 end
@@ -359,7 +397,9 @@ local function prepare(p)
     p._bytes = bytes
     p._title = #titles > 0 and table.concat(titles, ", ") or p.name or "Untitled"
     p._author = author.name or "Unknown"
-    p._date = type(p.date) == "string" and p.date:sub(1, 10) or "Unknown date"
+    p._date = formatDate(p.date)
+    -- Discord serves any power of two; a small one is plenty for a 40 px square.
+    p._avatar = type(author.avatar) == "string" and author.avatar:gsub("%?.*$", ""):gsub("%.gif$", ".png") .. "?size=64" or nil
     p._sort = type(p.date) == "string" and p.date or ""
     p._name = (p._title .. " " .. (p.name or "")):lower()
     p._person = (p._author .. " " .. (author.username or "")):lower()
@@ -544,36 +584,53 @@ end
 
 local CENTER = UDim2.new(0.5, 0, 0.5, 0)
 local MIDDLE = Vector2.new(0.5, 0.5)
-local BAR = 28
+local BAR = 48
+
+-- The picture has wide empty margins, so only the part with the lettering is shown.
+local LOGO_FROM, LOGO_SIZE = Vector2.new(60, 44), Vector2.new(378, 144)
+local logos = {}
+local function addLogo(parent, height, position, anchor)
+    local image = new("ImageLabel", parent, {
+        Size = UDim2.new(0, math.round(height * LOGO_SIZE.X / LOGO_SIZE.Y), 0, height), Position = position, AnchorPoint = anchor,
+        -- The lettering is white, so a light theme needs something dark behind it.
+        BackgroundTransparency = C.isLight and 0 or 1, BackgroundColor3 = Color3.fromRGB(36, 36, 37),
+        ImageRectOffset = LOGO_FROM, ImageRectSize = LOGO_SIZE,
+    })
+    table.insert(logos, image)
+    return image
+end
 
 -- Shown while the catalogue downloads for the first time.
 local splash = new("Frame", gui, {
-    Size = UDim2.new(0, 280, 0, 122), Position = CENTER, AnchorPoint = MIDDLE, BackgroundColor3 = C.back,
+    Size = UDim2.new(0, 300, 0, 176), Position = CENTER, AnchorPoint = MIDDLE, BackgroundColor3 = C.back,
 })
-label(splash, {
-    Text = "Plugin Store", TextSize = 18, TextXAlignment = MIDDLE_X, BackgroundTransparency = 0,
-    BackgroundColor3 = C.panel, Size = UDim2.new(1, 0, 0, BAR),
+local splashLogo = addLogo(splash, 60, UDim2.new(0.5, 0, 0, 24), Vector2.new(0.5, 0))
+-- Stands in until the logo arrives, or when it can't.
+local splashName = label(splashLogo, {
+    Text = "Plugin Store", Font = SEMI, TextSize = 24, TextXAlignment = MIDDLE_X, Size = UDim2.new(1, 0, 1, 0),
+    TextColor3 = C.isLight and C.onAccent or C.text,
 })
+splashLogo:GetPropertyChangedSignal("Image"):Connect(function() splashName.Visible = false end)
 local splashStatus = label(splash, {
-    Text = "Loading the catalogue...", TextXAlignment = MIDDLE_X,
-    Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 44),
+    Text = "Loading the catalogue...", TextXAlignment = MIDDLE_X, TextColor3 = C.muted,
+    Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 98),
 })
 local splashBar = new("Frame", splash, {
-    Size = UDim2.new(1, -40, 0, 4), Position = UDim2.new(0, 20, 0, 88), BackgroundColor3 = C.panel,
+    Size = UDim2.new(1, -60, 0, 4), Position = UDim2.new(0, 30, 0, 142), BackgroundColor3 = C.button,
 })
-local splashFill = new("Frame", splashBar, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.text })
+local splashFill = new("Frame", splashBar, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.accent })
 local splashRetry = button(splash, {
-    Text = "Try again", Size = UDim2.new(0.5, -14, 0, 28), Position = UDim2.new(0, 10, 0, 82), Visible = false,
-}, C.text, C.mainHover, C.back)
+    Text = "Try again", Font = SEMI, Size = UDim2.new(0.5, -18, 0, 32), Position = UDim2.new(0, 14, 0, 130), Visible = false,
+}, C.accent, C.accentHover, C.onAccent)
 local splashClose = button(splash, {
-    Text = "Close", Size = UDim2.new(0.5, -14, 0, 28), Position = UDim2.new(0.5, 4, 0, 82), Visible = false,
+    Text = "Close", Size = UDim2.new(0.5, -18, 0, 32), Position = UDim2.new(0.5, 4, 0, 130), Visible = false,
 }, C.button, C.buttonHover, C.buttonText)
 
 local window = new("Frame", gui, {
     Size = UDim2.new(0.94, 0, 0.88, 0), Position = CENTER, AnchorPoint = MIDDLE, BackgroundColor3 = C.back,
     ClipsDescendants = true, Visible = false, Active = true,
 })
-new("UISizeConstraint", window, { MaxSize = Vector2.new(660, 430) })
+new("UISizeConstraint", window, { MaxSize = Vector2.new(720, 460) })
 
 -- The window fades while it rises or sinks a few pixels. It only sits in the fading group during the
 -- animation, because Roblox draws a group's text less sharply on low graphics settings. Only the
@@ -648,45 +705,39 @@ local function draggable(handle, target, margin)
     return function() return dragged end
 end
 
-local top = new("Frame", window, { Size = UDim2.new(1, 0, 0, BAR), BackgroundColor3 = C.panel, Active = true })
+local top = new("Frame", window, { Size = UDim2.new(1, 0, 0, BAR), BackgroundColor3 = C.back, Active = true })
 draggable(top, window, 60)
-label(top, { Text = "Plugin Store", TextSize = 18, TextXAlignment = MIDDLE_X, Size = UDim2.new(1, 0, 1, 0) })
-local logo = new("ImageLabel", top, {
-    Size = UDim2.new(0, 18, 0, 18), Position = UDim2.new(0, 6, 0, 5), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
+local logo = addLogo(top, 34, UDim2.new(0, 12, 0, 7), Vector2.new(0, 0))
+local titleX = 12 + logo.Size.X.Offset + 12
+label(top, { Text = "Plugin Store", Font = SEMI, TextSize = 19, Size = UDim2.new(0, 110, 0, 20), Position = UDim2.new(0, titleX, 0, 6) })
+local countLabel = label(top, {
+    Text = "", TextSize = 14, TextColor3 = C.muted, Size = UDim2.new(0, 130, 0, 16), Position = UDim2.new(0, titleX, 0, 25),
 })
-applyImage(SITE .. "/assets/Logo_Small.png", { logo })
+applyImage(SITE .. "/assets/Logo_Small.png", logos)
 
 local function topButton(text, offset)
     return button(top, {
-        Text = text, TextSize = 20, Size = UDim2.new(0, 34, 1, 0), Position = UDim2.new(1, offset, 0, 0), ZIndex = 2,
-    }, C.panel, C.button, C.text)
+        Text = text, TextSize = 24, Size = UDim2.new(0, 44, 1, 0), Position = UDim2.new(1, offset, 0, 0), ZIndex = 2,
+    }, C.back, C.button, C.muted)
 end
-local closeBtn = topButton("×", -34)
-local minimizeBtn = topButton("–", -68)
+local closeBtn = topButton("×", -44)
+local minimizeBtn = topButton("–", -88)
 
 local openBtn = button(gui, {
     Text = "Plugin Store", Size = UDim2.new(0, 96, 0, 30), Position = UDim2.new(1, -106, 0, 10), Visible = false,
 }, C.panel, C.button, C.text)
 local openBtnDragged = draggable(openBtn, openBtn, 40)
 
--- The strip along the bottom: how many plugins are listed, and a message when something happened.
-local FOOT = 22
-local foot = new("Frame", window, {
-    Size = UDim2.new(1, 0, 0, FOOT), Position = UDim2.new(0, 0, 1, -FOOT), BackgroundColor3 = C.panel, ZIndex = 4,
-})
-local countLabel = label(foot, {
-    Text = "", TextSize = 14, TextColor3 = C.muted, Size = UDim2.new(1, -16, 1, 0), Position = UDim2.new(0, 8, 0, 0),
-})
-
+-- What just happened, along the bottom edge.
 local notice = new("TextLabel", window, {
     Visible = false, ZIndex = 5, BackgroundColor3 = C.button, TextColor3 = C.buttonText, Text = "",
-    Font = SEMI, TextSize = 15, TextWrapped = true, Size = UDim2.new(1, 0, 0, FOOT), Position = UDim2.new(0, 0, 1, 0),
+    Font = SEMI, TextSize = 15, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, 0),
 })
 local noticeTicket = 0
 local function say(text)
     noticeTicket = noticeTicket + 1
     local ticket = noticeTicket
-    local height = #text * 7 > window.AbsoluteSize.X - 16 and 40 or 26
+    local height = #text * 7 > window.AbsoluteSize.X - 16 and 44 or 30
     notice.Text = text
     notice.Size = UDim2.new(1, 0, 0, height)
     notice.Visible = true
@@ -704,29 +755,29 @@ end
 ---------------------------------------------------------------------------------------------------
 
 -- Side by side when there is room; on a phone the open plugin slides over the list.
-local LIST_WIDTH = 270
+local LIST_WIDTH = 286
 local wide = true
-local listView = new("Frame", window, { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, BAR) })
+local listView = new("Frame", window, { BackgroundColor3 = C.panel, Position = UDim2.new(0, 0, 0, BAR) })
 
 local searchBox = new("TextBox", listView, {
     PlaceholderText = "Search plugins or authors", Text = "", ClearTextOnFocus = false,
-    Size = UDim2.new(1, -12, 0, 28), Position = UDim2.new(0, 6, 0, 6),
-    BackgroundColor3 = C.panel, TextColor3 = C.text, PlaceholderColor3 = C.muted,
+    Size = UDim2.new(1, -20, 0, 32), Position = UDim2.new(0, 10, 0, 10),
+    BackgroundColor3 = C.back, TextColor3 = C.text, PlaceholderColor3 = C.muted,
     Font = REGULAR, TextSize = 17, TextXAlignment = LEFT, ClipsDescendants = true,
 })
-new("UIPadding", searchBox, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+new("UIPadding", searchBox, { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
 
 local function tab(text, scale, x, xOffset, width)
     return button(listView, {
-        Text = text, TextSize = 15, Size = UDim2.new(scale, width, 0, 24), Position = UDim2.new(x, xOffset, 0, 38),
+        Text = text, TextSize = 15, Size = UDim2.new(scale, width, 0, 26), Position = UDim2.new(x, xOffset, 0, 48),
     }, C.panel, C.button, C.muted)
 end
-local allTab = tab("All", 0.2, 0, 6, -6)
-local installedTab = tab("Installed", 0.36, 0.2, 2, -4)
-local sortTab = tab("Newest first", 0.44, 0.56, 2, -8)
+local allTab = tab("All", 0, 0, 10, 40)
+local installedTab = tab("Installed", 0, 0, 52, 74)
+local sortTab = tab("Newest first", 0, 1, -100, 90)
 
 local list = new("ScrollingFrame", listView, {
-    Size = UDim2.new(1, -8, 1, -70), Position = UDim2.new(0, 6, 0, 68), BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 1, -82), Position = UDim2.new(0, 0, 0, 82), BackgroundTransparency = 1,
     ScrollBarThickness = 6, ScrollBarImageColor3 = C.scroll, CanvasSize = UDim2.new(0, 0, 0, 0),
     ScrollingDirection = Enum.ScrollingDirection.Y,
 })
@@ -744,20 +795,54 @@ local emptyBtn = button(empty, {
 local openDetails, install, remove
 local current = nil -- The open plugin.
 
-local ROW, CARD = 46, 44
+-- The author's picture, over their initial while it loads or when there is none.
+local function addAvatar(parent, size, position)
+    local tile = label(parent, {
+        Size = UDim2.new(0, size, 0, size), Position = position, BackgroundTransparency = 0, BackgroundColor3 = C.button,
+        TextColor3 = C.buttonText, TextXAlignment = MIDDLE_X, Font = SEMI, TextSize = math.floor(size / 2), Text = "",
+    })
+    local image = new("ImageLabel", tile, { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false })
+    local ticket = 0
+    return function(p)
+        ticket = ticket + 1
+        local mine = ticket
+        -- Whole characters, because a name can start with an emoji or an accented letter.
+        tile.Text = (p._author:match("^[%z\1-\127\194-\244][\128-\191]*") or "?"):upper()
+        image.Visible = false
+        if not p._avatar then return end
+        local function show()
+            loadImage(p._avatar, function(asset)
+                if not asset or mine ~= ticket or not gui.Parent then return end
+                image.Image = asset
+                image.Visible = true
+            end)
+        end
+        if images[p._avatar] ~= nil then
+            show()
+        else
+            -- Rows that only fly past while scrolling are not worth a download.
+            task.delay(0.15, function()
+                if mine == ticket and gui.Parent then show() end
+            end)
+        end
+    end
+end
+
+local ROW = 54
 local function makeCard()
     local frame = button(list, { Name = "PluginCard", Visible = false }, C.panel, C.rowHover, C.text)
     local card = { frame = frame }
+    card.setAvatar = addAvatar(frame, 36, UDim2.new(0, 10, 0, 9))
     card.title = label(frame, {
         Font = SEMI, TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd,
-        Size = UDim2.new(1, -70, 0, 20), Position = UDim2.new(0, 8, 0, 3),
+        Size = UDim2.new(1, -122, 0, 20), Position = UDim2.new(0, 56, 0, 7),
     })
     card.meta = label(frame, {
         TextSize = 14, TextColor3 = C.muted, TextTruncate = Enum.TextTruncate.AtEnd,
-        Size = UDim2.new(1, -70, 0, 16), Position = UDim2.new(0, 8, 0, 23),
+        Size = UDim2.new(1, -122, 0, 16), Position = UDim2.new(0, 56, 0, 28),
     })
     card.get = button(frame, {
-        TextSize = 15, Size = UDim2.new(0, 48, 0, 28), Position = UDim2.new(1, -54, 0, 8),
+        TextSize = 15, Size = UDim2.new(0, 48, 0, 28), Position = UDim2.new(1, -60, 0, 13),
     }, C.button, C.buttonHover, C.buttonText)
 
     frame.MouseButton1Click:Connect(function() openDetails(card.plugin) end)
@@ -796,7 +881,7 @@ end
 local shown, pool = {}, {}
 
 local function layoutList()
-    list.CanvasSize = UDim2.new(0, 0, 0, math.max(0, #shown * ROW - (ROW - CARD)))
+    list.CanvasSize = UDim2.new(0, 0, 0, #shown * ROW)
     local needed = math.ceil(list.AbsoluteSize.Y / ROW) + 1
     while #pool < needed do table.insert(pool, makeCard()) end
 
@@ -810,11 +895,12 @@ local function layoutList()
         if card.plugin ~= p then
             card.plugin = p
             card.title.Text = p._title
-            card.meta.Text = p._author .. ", " .. p._date
+            card.meta.Text = p._author
+            card.setAvatar(p)
             updateCard(card)
         end
         card.frame.Position = UDim2.new(0, 0, 0, (index - 1) * ROW)
-        card.frame.Size = UDim2.new(1, -8, 0, CARD)
+        card.frame.Size = UDim2.new(1, 0, 0, ROW)
         card.frame.Visible = true
     end
     for slot, card in ipairs(pool) do
@@ -855,26 +941,27 @@ end
 -- Details
 ---------------------------------------------------------------------------------------------------
 
-local details = new("Frame", window, { BackgroundColor3 = C.panel, ZIndex = 2, Visible = false, Active = true })
+local details = new("Frame", window, { BackgroundColor3 = C.back, ZIndex = 2, Visible = false, Active = true })
+local setAvatar = addAvatar(details, 48, UDim2.new(0, 16, 0, 12))
 local dTitle = label(details, {
-    Font = SEMI, TextSize = 22, TextTruncate = Enum.TextTruncate.AtEnd,
-    Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 8),
+    Font = SEMI, TextSize = 24, TextTruncate = Enum.TextTruncate.AtEnd,
+    Size = UDim2.new(1, -92, 0, 28), Position = UDim2.new(0, 76, 0, 11),
 })
 local dMeta = label(details, {
     TextSize = 15, TextColor3 = C.muted, TextTruncate = Enum.TextTruncate.AtEnd,
-    Size = UDim2.new(1, -24, 0, 18), Position = UDim2.new(0, 12, 0, 34),
+    Size = UDim2.new(1, -92, 0, 18), Position = UDim2.new(0, 76, 0, 40),
 })
-local backBtn = button(details, { Text = "Back", Size = UDim2.new(0, 60, 0, 30) }, C.button, C.buttonHover, C.buttonText)
-local mainBtn = button(details, { Text = "Install", Font = SEMI, Size = UDim2.new(0, 110, 0, 30) }, C.text, C.mainHover, C.back)
-local copyBtn = button(details, { Text = "Copy link", Size = UDim2.new(0, 80, 0, 30) }, C.button, C.buttonHover, C.buttonText)
+local backBtn = button(details, { Text = "Back", Size = UDim2.new(0, 60, 0, 34) }, C.button, C.buttonHover, C.buttonText)
+local mainBtn = button(details, { Text = "Install", Font = SEMI, TextSize = 17, Size = UDim2.new(0, 120, 0, 34) }, C.accent, C.accentHover, C.onAccent)
+local copyBtn = button(details, { Text = "Copy link", Size = UDim2.new(0, 84, 0, 34) }, C.button, C.buttonHover, C.buttonText)
 local dScroll = new("ScrollingFrame", details, {
-    Size = UDim2.new(1, -16, 1, -106), Position = UDim2.new(0, 12, 0, 102), BackgroundTransparency = 1,
+    Size = UDim2.new(1, -20, 1, -122), Position = UDim2.new(0, 16, 0, 122), BackgroundTransparency = 1,
     CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
     ScrollBarThickness = 6, ScrollBarImageColor3 = C.scroll, ScrollingDirection = Enum.ScrollingDirection.Y,
 })
 
 local detailsTicket = 0
-local BODY = -BAR - FOOT
+local BODY = -BAR
 
 local function layoutPanes()
     wide = window.AbsoluteSize.X >= 560
@@ -884,11 +971,11 @@ local function layoutPanes()
     details.Visible = wide or current ~= nil
     listView.Visible = wide or current == nil
     backBtn.Visible = not wide
-    local x = 12
+    local x = 16
     for _, object in ipairs({ backBtn, mainBtn, copyBtn }) do
         if object ~= backBtn or not wide then
-            object.Position = UDim2.new(0, x, 0, 62)
-            x = x + object.Size.X.Offset + 6
+            object.Position = UDim2.new(0, x, 0, 74)
+            x = x + object.Size.X.Offset + 8
         end
     end
 end
@@ -900,13 +987,13 @@ local function updateDetails()
     local state = stateOf(current)
     if busy[current.id] then
         mainBtn.Text = "Installing..."
-        paint(mainBtn, C.back, C.back, C.muted)
+        paint(mainBtn, C.panel, C.panel, C.muted)
     elseif state == "got" then
         mainBtn.Text = delfile and "Remove" or "Installed"
-        paint(mainBtn, delfile and C.button or C.back, delfile and C.buttonHover or C.back, delfile and C.buttonText or C.muted)
+        paint(mainBtn, delfile and C.button or C.panel, delfile and C.buttonHover or C.panel, delfile and C.buttonText or C.muted)
     else
         mainBtn.Text = failed[current.id] and "Try again" or state == "other" and "Replace" or "Install"
-        paint(mainBtn, C.text, C.mainHover, C.back)
+        paint(mainBtn, C.accent, C.accentHover, C.onAccent)
     end
 end
 
@@ -929,19 +1016,19 @@ end
 
 local function panel(order)
     local frame = new("Frame", dScroll, {
-        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.back,
+        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.panel,
     })
     new("UIListLayout", frame, { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder })
     new("UIPadding", frame, {
-        PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8),
-        PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 0),
+        PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+        PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 0),
     })
     return frame
 end
 
 local function picture(parent, order, url)
     local image = new("ImageLabel", parent, {
-        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 170), BackgroundColor3 = C.back, ScaleType = Enum.ScaleType.Fit,
+        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 170), BackgroundColor3 = C.panel, ScaleType = Enum.ScaleType.Fit,
     })
     -- Many old links have expired, and animated pictures are not supported.
     applyImage(url, { image }, function() image:Destroy() end)
@@ -975,10 +1062,11 @@ function openDetails(p)
     local ticket = detailsTicket
     refreshStates()
     dScroll:ClearAllChildren()
-    new("UIListLayout", dScroll, { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder })
+    new("UIListLayout", dScroll, { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder })
     dScroll.CanvasPosition = Vector2.new(0, 0)
+    setAvatar(p)
     dTitle.Text = p._title
-    dMeta.Text = p._author .. ", " .. p._date .. ", " .. formatBytes(p._bytes)
+    dMeta.Text = p._author .. "  •  " .. p._date .. "  •  " .. formatBytes(p._bytes)
 
     if stateOf(p) == "other" then
         flow(dScroll, 1, { TextColor3 = C.warn, Text = "You already have a different plugin saved as "
