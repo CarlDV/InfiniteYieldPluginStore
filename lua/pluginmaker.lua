@@ -10,7 +10,9 @@ task.spawn(function()
     end
 end)
 
-repeat task.wait(0.5) until typeof(googIY) ~= "nil" or typeof(addPlugin) == "function" or (shared and shared.addPlugin)
+-- Some executors never expose addPlugin, so the maker opens without it after a while.
+local waitUntil = os.clock() + 15
+repeat task.wait(0.1) until typeof(addPlugin) == "function" or (shared and shared.addPlugin) or os.clock() > waitUntil
 
 local TIOpen = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local TIClose = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -36,6 +38,7 @@ local pluginData = {
 local listContainer, renderList, showEditor
 local win, fbtn, iName, iDesc, btnExp, btnImp, btnNew
 local promptSave
+local curEditCmd
 local winPos = UDim2.new(0.5, 0, 0.5, 0)
 
 local function playAnim(tgt, open, cb)
@@ -57,24 +60,44 @@ local function playAnim(tgt, open, cb)
 	end
 end
 
-local function genId() return "c_"..tostring(math.random(1000,9999)) end
+local lastId = 0
+local function genId() lastId = lastId + 1; return "c_"..lastId end
+
+local ESCAPES = {["\\"] = "\\\\", ["\""] = "\\\"", ["\n"] = "\\n", ["\r"] = ""}
+local UNESCAPES = {["\\"] = "\\", ["\""] = "\"", ["'"] = "'", n = "\n", t = "\t"}
+local function quote(s) return "\"" .. s:gsub("[\\\"\n\r]", ESCAPES) .. "\"" end
+local function unescape(s) return (s:gsub("\\([\\\"'nt])", UNESCAPES)) end
+
+-- The value of ["name"] = "text", with any escaped quotes inside it.
+local function readField(block, name)
+	local _, last, q = block:find("%[\"" .. name .. "\"%]%s*=%s*([\"'])")
+	if not last then return nil end
+	local i = last + 1
+	while i <= #block do
+		local ch = block:sub(i, i)
+		if ch == "\\" then i = i + 1
+		elseif ch == q then return unescape(block:sub(last + 1, i - 1))
+		elseif ch == "\n" then return nil end
+		i = i + 1
+	end
+end
 
 local function generateCode()
 	local lua = "--------------------------------------------------------------------------------\n"
 	lua = lua .. "-- MADE WITH IY PLUGIN MAKER\n"
 	lua = lua .. "--------------------------------------------------------------------------------\n\n"
 	lua = lua .. "local Plugin = {\n"
-	lua = lua .. "\t[\"PluginName\"] = \"" .. (pluginData.name:gsub("\"", "\\\"")) .. "\",\n"
-	lua = lua .. "\t[\"PluginDescription\"] = \"" .. (pluginData.desc:gsub("\"", "\\\"")) .. "\",\n"
+	lua = lua .. "\t[\"PluginName\"] = " .. quote(pluginData.name) .. ",\n"
+	lua = lua .. "\t[\"PluginDescription\"] = " .. quote(pluginData.desc) .. ",\n"
 	lua = lua .. "\t[\"Commands\"] = {\n"
 
 	for i, c in ipairs(pluginData.commands) do
-		lua = lua .. "\t\t[\"" .. (c.key:gsub("\"", "\\\"")) .. "\"] = {\n"
-		lua = lua .. "\t\t\t[\"ListName\"] = \"" .. (c.listName:gsub("\"", "\\\"")) .. "\",\n"
-		lua = lua .. "\t\t\t[\"Description\"] = \"" .. (c.desc:gsub("\"", "\\\"")) .. "\",\n"
+		lua = lua .. "\t\t[" .. quote(c.key) .. "] = {\n"
+		lua = lua .. "\t\t\t[\"ListName\"] = " .. quote(c.listName) .. ",\n"
+		lua = lua .. "\t\t\t[\"Description\"] = " .. quote(c.desc) .. ",\n"
 		
 		local al = {}
-		for _, a in ipairs(c.aliases) do table.insert(al, "\"" .. (a:gsub("\"", "\\\"")) .. "\"") end
+		for _, a in ipairs(c.aliases) do table.insert(al, quote(a)) end
 		lua = lua .. "\t\t\t[\"Aliases\"] = {" .. table.concat(al, ", ") .. "},\n"
 		lua = lua .. "\t\t\t[\"Function\"] = function(args, speaker)\n"
 		
@@ -91,21 +114,22 @@ end
 
 local function parseCode(c)
 	local pd = {name="Imported", desc="", commands={}}
-	local n = c:match("%[\"PluginName\"%]%s*=%s*[\"']([^\"']*)[\"']")
+	local n = readField(c, "PluginName")
 	if n then pd.name = n end
-	local d = c:match("%[\"PluginDescription\"%]%s*=%s*[\"']([^\"']*)[\"']")
+	local d = readField(c, "PluginDescription")
 	if d then pd.desc = d end
 	
-	local inCmds = c:find("%[\"Commands\"%]")
+	-- From inside the table, so "Commands" itself is not taken for the first command.
+	local _, inCmds = c:find("%[\"Commands\"%]%s*=%s*{")
 	if inCmds then
-		local rem = c:sub(inCmds)
+		local rem = c:sub(inCmds + 1)
 		for cmdK, block in rem:gmatch("%[\"([^\"]+)\"%]%s*=%s*%{(.-)[\n\r]%s*%}[,\n\r]") do
-			local listN = block:match("%[\"ListName\"%]%s*=%s*[\"']([^\"']*)[\"']")
-			local cmdD = block:match("%[\"Description\"%]%s*=%s*[\"']([^\"']*)[\"']")
+			local listN = readField(block, "ListName") or cmdK
+			local cmdD = readField(block, "Description")
 			local als = block:match("%[\"Aliases\"%]%s*=%s*%{([^}]*)%}")
 			local aL = {}
 			if als then
-				for a in als:gmatch("[\"']([^\"']+)[\"']") do table.insert(aL, a) end
+				for a in als:gmatch("[\"']([^\"']+)[\"']") do table.insert(aL, unescape(a)) end
 			end
 			local fnBlock = block:match("%[\"Function\"%]%s*=%s*function%([^)]*%)(.*)end")
 			local fnCode = "-- code missing"
@@ -442,6 +466,11 @@ promptSave = function()
 	if fn == ".iy" then fn = "unnamed_plugin.iy" end
 	pluginData.filename = fn
 	
+	-- An import keeps only what the editor understands, so the original is set aside first.
+	if pluginData.original then
+		pcall(writefile, fn .. ".bak", pluginData.original)
+		pluginData.original = nil
+	end
 	writefile(fn, generateCode())
 	
 	pcall(function()
@@ -482,7 +511,8 @@ btnImp.MouseButton1Click:Connect(function()
 				local s, c = pcall(function() return readfile(f) end)
 				if s and c then
 					pluginData = parseCode(c)
-					pluginData.filename = f
+					pluginData.filename = b.Text
+					pluginData.original = c
 					iName.Text = pluginData.name; iDesc.Text = pluginData.desc
 					renderList()
 					impWin.Visible = false
@@ -497,8 +527,6 @@ btnImp.MouseButton1Click:Connect(function()
 	end
 	impWin.Visible = true
 end)
-
-btnExp.MouseButton1Click:Connect(promptSave)
 
 renderList()
 playAnim(win, true)

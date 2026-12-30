@@ -1,18 +1,125 @@
--- Deferred so the store UI is built first. Skipped when Infinite Yield is already
--- running, since its source would be downloaded only to return immediately.
-if not IY_LOADED or _G.IY_DEBUG then
+--[[
+    Infinite Yield Plugin Store
+    https://iyplugins.pages.dev
+
+    Browse, install and remove community plugins in game. Starts Infinite Yield when it is not running.
+]]
+
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+local SITE = "https://iyplugins.pages.dev"
+local INFINITE_YIELD = "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"
+local GUI_NAME = "IYStoreUI"
+local CACHE_FILE = "iy_store_cache.json"
+-- Which post each plugin file came from. Many posts share a file name, so the name alone can't tell.
+local OWNERS_FILE = "iy_store_installed.json"
+local IY_WAIT = 30
+local COMMAND_SCAN_LIMIT = 200 * 1024
+
+local genv = getgenv and getgenv() or _G
+
+---------------------------------------------------------------------------------------------------
+-- Infinite Yield
+---------------------------------------------------------------------------------------------------
+
+-- Deferred so the store UI is built first. Skipped when Infinite Yield is already running, since
+-- its source would be downloaded only to return immediately.
+local iyLoading = false
+if not (IY_LOADED or genv.IY_LOADED) or _G.IY_DEBUG then
+    iyLoading = true
     task.defer(function()
-        pcall(function()
-            loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+        local ok, err = pcall(function()
+            loadstring(game:HttpGet(INFINITE_YIELD))()
         end)
+        iyLoading = false
+        if not ok then warn("[Plugin Store] Infinite Yield did not start: " .. tostring(err)) end
     end)
 end
 
-local HS = game:GetService("HttpService")
-local UIS = game:GetService("UserInputService")
-local CORE = game:GetService("CoreGui")
-local PLR = game:GetService("Players").LocalPlayer
-local TS = game:GetService("TweenService")
+local function iyAdd()
+    return addPlugin or genv.addPlugin or (shared and shared.addPlugin)
+end
+
+local function iyDelete()
+    return deletePlugin or genv.deletePlugin or (shared and shared.deletePlugin)
+end
+
+local function iyPlugins()
+    local list = PluginsTable or genv.PluginsTable
+    return type(list) == "table" and list or nil
+end
+
+---------------------------------------------------------------------------------------------------
+-- Files
+---------------------------------------------------------------------------------------------------
+
+local function readJson(path)
+    if not (isfile and readfile) then return nil end
+    local ok, data = pcall(function()
+        return isfile(path) and HttpService:JSONDecode(readfile(path)) or nil
+    end)
+    return ok and type(data) == "table" and data or nil
+end
+
+local function writeJson(path, data)
+    if writefile then
+        pcall(function() writefile(path, HttpService:JSONEncode(data)) end)
+    end
+end
+
+local owners = readJson(OWNERS_FILE) or {}
+
+-- What is on disk, by file name: false, or the size when it had to be read. Emptied on every change.
+local disk = {}
+
+local function onDisk(name)
+    if disk[name] == nil then
+        local ok, found = pcall(function() return isfile ~= nil and isfile(name) end)
+        disk[name] = ok and found and true or false
+    end
+    return disk[name] ~= false
+end
+
+local function sizeOnDisk(name)
+    if type(disk[name]) ~= "number" then
+        local ok, text = pcall(function() return readfile(name) end)
+        disk[name] = ok and type(text) == "string" and #text or -1
+    end
+    return disk[name]
+end
+
+---------------------------------------------------------------------------------------------------
+-- Network
+---------------------------------------------------------------------------------------------------
+
+local function fetch(url)
+    local problem
+    for attempt = 1, 2 do
+        local ok, body = pcall(function() return game:HttpGet(url) end)
+        if ok and type(body) == "string" and body ~= "" then return body end
+        problem = ok and "The answer was empty." or tostring(body)
+        if attempt == 1 then task.wait(0.5) end
+    end
+    return nil, problem
+end
+
+-- A missing file can come back as a web page. Saving that would leave a broken plugin behind.
+local sources = {}
+local function fetchPluginFile(file)
+    if sources[file.url] then return sources[file.url] end
+    local body, problem = fetch(file.url)
+    if not body then return nil, problem end
+    local start = body:sub(1, 200):lower():gsub("^%s+", "")
+    if start:find("^<!doctype") or start:find("^<html") then
+        return nil, "The file is not on the server."
+    end
+    sources[file.url] = body
+    return body
+end
 
 -- Keyed on the whole URL: many images share a file name or carry a query string.
 local function imagePath(url)
@@ -24,229 +131,488 @@ local function imagePath(url)
     return string.format("iy_store_%08x.%s", hash, ext)
 end
 
-local function applyImage(url, ...)
-    local targets = { ... }
+local function isPicture(data)
+    return data:sub(1, 4) == "\137PNG" or data:sub(1, 3) == "\255\216\255"
+end
+
+local function applyImage(url, targets, onFail)
     task.spawn(function()
-        if not getcustomasset then return end
-        local path = imagePath(url)
-        local function show()
-            return pcall(function()
-                local asset = getcustomasset(path)
-                for _, img in ipairs(targets) do
-                    img.Image = asset
-                end
-            end)
-        end
-        if isfile and isfile(path) then
-            show()
-            return
-        end
-        if not writefile then return end
-        local ok, data = pcall(function()
-            return game:HttpGet(url)
+        local ok = pcall(function()
+            local path = imagePath(url)
+            if not isfile(path) then
+                local data = assert(fetch(url))
+                assert(isPicture(data), "not a picture")
+                writefile(path, data)
+            end
+            local asset = getcustomasset(path)
+            for _, target in ipairs(targets) do
+                target.Image = asset
+            end
         end)
-        if ok and data then
-            pcall(writefile, path, data)
-            show()
-        end
+        if not ok and onFail then onFail() end
     end)
 end
 
-local API = "https://iyplugins.pages.dev"
-local CACHE_FILE = "iy_store_cache.json"
-local IY_WAIT = 30
-local startedAt = os.clock()
+---------------------------------------------------------------------------------------------------
+-- Theme
+---------------------------------------------------------------------------------------------------
 
-local existing = CORE:FindFirstChild("IYStoreUI") or PLR.PlayerGui:FindFirstChild("IYStoreUI")
-if existing then
-    existing:Destroy()
+-- Infinite Yield's own colours: the live ones when it is running, else the ones in its save, else its
+-- defaults. A custom theme therefore carries over to the store.
+local C = {}
+do
+    local save = readJson("IY_FE.iy") or {}
+    local function shade(name, live, r, g, b)
+        live = live or genv[name]
+        if typeof(live) == "Color3" then return live end
+        local stored = save[name]
+        if type(stored) == "table" and tonumber(stored[1]) and tonumber(stored[2]) and tonumber(stored[3]) then
+            return Color3.new(tonumber(stored[1]), tonumber(stored[2]), tonumber(stored[3]))
+        end
+        return Color3.fromRGB(r, g, b)
+    end
+    local function mix(a, b, amount)
+        return Color3.new(a.R + (b.R - a.R) * amount, a.G + (b.G - a.G) * amount, a.B + (b.B - a.B) * amount)
+    end
+    local function light(color)
+        return color.R * 0.3 + color.G * 0.59 + color.B * 0.11
+    end
+
+    C.back = shade("currentShade1", currentShade1, 36, 36, 37)
+    C.panel = shade("currentShade2", currentShade2, 46, 46, 47)
+    C.button = shade("currentShade3", currentShade3, 78, 78, 79)
+    C.scroll = shade("currentScroll", currentScroll, 78, 78, 79)
+    C.text = shade("currentText1", currentText1, 255, 255, 255)
+    local second = shade("currentText2", currentText2, 0, 0, 0)
+
+    C.muted = mix(C.text, C.panel, 0.35)
+    C.rowHover = mix(C.panel, C.button, 0.4)
+    C.buttonHover = mix(C.button, C.text, 0.15)
+    C.mainHover = mix(C.text, C.back, 0.15)
+    -- Whichever of the two text colours can be read on a button.
+    C.buttonText = math.abs(light(C.text) - light(C.button)) >= math.abs(light(second) - light(C.button)) and C.text or second
+    C.warn = light(C.panel) < 0.5 and Color3.fromRGB(242, 183, 92) or Color3.fromRGB(140, 80, 0)
+end
+
+local function hex(color)
+    return string.format("#%02X%02X%02X", math.round(color.R * 255), math.round(color.G * 255), math.round(color.B * 255))
+end
+local MUTED_TAG = "<font color='" .. hex(C.muted) .. "'>"
+
+---------------------------------------------------------------------------------------------------
+-- Text
+---------------------------------------------------------------------------------------------------
+
+local function encodePath(name)
+    return (name:gsub("[^%w%-_%.]", function(char)
+        return string.format("%%%02X", char:byte())
+    end))
+end
+
+local ENTITIES = { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }
+local function escape(text)
+    return (text:gsub("[&<>\"']", ENTITIES))
+end
+
+local function wrap(open, close)
+    return function(inner, inline) return open .. inline(inner) .. close end
+end
+
+local function mono(text)
+    return "<font face='RobotoMono' size='14'>" .. escape(text) .. "</font>"
+end
+
+-- Discord's inline Markdown. Every rule renders its own contents, so tags always nest; Roblox shows
+-- the raw markup of a label whose tags overlap.
+local INLINE = {
+    { "`([^`\n]+)`", mono },
+    { "%[([^%]\n]+)%]%(<?https?://[^%s%)>]+>?%)", wrap("<u>", "</u>") },
+    { "<?(https?://[^%s<>\"'`%)%]|*]+)>?", function(url) return "<u>" .. escape(url) .. "</u>" end },
+    { "<a?:([%w_]+):%d+>", function(name) return ":" .. name .. ":" end },
+    { "<@&%d+>", function() return "@role" end },
+    { "<@!?%d+>", function() return "@user" end },
+    { "<#%d+>", function() return "#channel" end },
+    { "||(..-)||", wrap(MUTED_TAG .. "[Spoiler: ", "]</font>") },
+    { "%*%*%*(..-)%*%*%*", wrap("<b><i>", "</i></b>") },
+    { "%*%*(..-)%*%*", wrap("<b>", "</b>") },
+    { "__(..-)__", wrap("<u>", "</u>") },
+    { "~~(..-)~~", wrap("<s>", "</s>") },
+    { "%*([^%*\n]+)%*", wrap("<i>", "</i>") },
+    { "%f[%w_]_([^_\n]+)_%f[^%w_]", wrap("<i>", "</i>") },
+}
+
+local function inline(text)
+    local out = {}
+    while text ~= "" do
+        local first, last, capture, build
+        for _, rule in ipairs(INLINE) do
+            local s, e, c = text:find(rule[1])
+            if s and (not first or s < first) then
+                first, last, capture, build = s, e, c, rule[2]
+            end
+        end
+        if not first then
+            table.insert(out, escape(text))
+            break
+        end
+        table.insert(out, escape(text:sub(1, first - 1)))
+        table.insert(out, build(capture, inline))
+        text = text:sub(last + 1)
+    end
+    return table.concat(out)
+end
+
+local BLOCKS = {
+    { "^%s*###%s+(.+)", "<font size='17'><b>", "</b></font>" },
+    { "^%s*##%s+(.+)", "<font size='18'><b>", "</b></font>" },
+    { "^%s*#%s+(.+)", "<font size='20'><b>", "</b></font>" },
+    { "^%s*%-#%s+(.+)", "<font size='14' color='" .. hex(C.muted) .. "'>", "</font>" },
+    { "^%s*>>>%s*(.+)", MUTED_TAG .. "<i>", "</i></font>" },
+    { "^%s*>%s+(.+)", MUTED_TAG .. "<i>", "</i></font>" },
+    { "^%s*[%-%*]%s+(.+)", "•  ", "" },
+}
+
+local function richLine(line)
+    for _, block in ipairs(BLOCKS) do
+        local text = line:match(block[1])
+        if text then return block[2] .. inline(text) .. block[3] end
+    end
+    return inline(line)
+end
+
+local function markdown(text)
+    if type(text) ~= "string" then return "" end
+    text = text:gsub("\r", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local out, at = {}, 1
+    local function prose(part)
+        part = part:gsub("^\n", ""):gsub("\n$", "")
+        if part == "" then return end
+        for line in (part .. "\n"):gmatch("(.-)\n") do
+            table.insert(out, richLine(line))
+        end
+    end
+    while true do
+        local s, e, code = text:find("```(.-)```", at)
+        if not s then break end
+        prose(text:sub(at, s - 1))
+        code = code:gsub("^[%w+-]+\n", ""):gsub("^\n+", ""):gsub("%s+$", "")
+        table.insert(out, mono(code))
+        at = e + 1
+    end
+    prose(text:sub(at))
+    return table.concat(out, "\n")
+end
+
+local function formatBytes(bytes)
+    if bytes < 1024 then return bytes .. " B" end
+    if bytes < 1024 * 1024 then return string.format("%.1f KB", bytes / 1024) end
+    return string.format("%.1f MB", bytes / 1024 / 1024)
+end
+
+local function plural(count, one)
+    return count .. " " .. one .. (count == 1 and "" or "s")
+end
+
+-- The commands in a plugin's table, as Infinite Yield would list them.
+local function findCommands(code)
+    local LIST = "ListName[\"']?%s*%]?%s*=%s*([\"'])([^\n]-)%1"
+    local ABOUT = "Description[\"']?%s*%]?%s*=%s*([\"'])([^\n]-)%1"
+    local found, at = {}, 1
+    while true do
+        local s, e, _, usage = code:find(LIST, at)
+        if not s then break end
+        local nextStart = code:find(LIST, e + 1)
+        local _, about = code:sub(e + 1, math.min(nextStart or #code, e + 1200)):match(ABOUT)
+        if usage:find("%S") then table.insert(found, { usage = usage, about = about or "" }) end
+        at = e + 1
+    end
+    return found
+end
+
+---------------------------------------------------------------------------------------------------
+-- Catalogue
+---------------------------------------------------------------------------------------------------
+
+local all = {}
+local sharedNames = {}
+local busy, failed = {}, {}
+
+-- Derived once per plugin when the catalogue loads, instead of on every draw and search.
+local function prepare(p)
+    local files, titles, bytes = {}, {}, 0
+    for _, f in ipairs(p.files or {}) do
+        local base = f.filename:match("^(.*)%.[iI][yY]$") or f.filename:match("^(.*)%.[lL][uU][aA]$")
+        -- Infinite Yield only opens names ending in a lower case ".iy", and keeps its save in IY_FE.iy.
+        if base and base:lower() ~= "iy_fe" and not base:find("[/\\]") then
+            table.insert(files, {
+                name = base .. ".iy",
+                size = f.size,
+                url = f.url:find("^https?://") and f.url
+                    or SITE .. "/plugins/" .. p.id .. "/" .. encodePath(f.filename),
+            })
+            table.insert(titles, base)
+            bytes = bytes + (f.size or 0)
+        end
+    end
+    local author = type(p.author) == "table" and p.author or {}
+    p._files = files
+    p._bytes = bytes
+    p._title = #titles > 0 and table.concat(titles, ", ") or p.name or "Untitled"
+    p._author = author.name or "Unknown"
+    p._date = type(p.date) == "string" and p.date:sub(1, 10) or "Unknown date"
+    p._sort = type(p.date) == "string" and p.date or ""
+    p._name = (p._title .. " " .. (p.name or "")):lower()
+    p._person = (p._author .. " " .. (author.username or "")):lower()
+    p._about = type(p.description) == "string" and p.description:lower() or ""
+end
+
+local function setCatalogue(raw)
+    local ok, list = pcall(function()
+        local kept = {}
+        for _, p in ipairs(HttpService:JSONDecode(raw).plugins) do
+            -- One malformed entry must not take the whole store down.
+            if pcall(prepare, p) and #p._files > 0 then table.insert(kept, p) end
+        end
+        assert(#kept > 0, "empty catalogue")
+        -- ISO 8601 dates in a single timezone sort correctly as strings.
+        table.sort(kept, function(a, b) return a._sort > b._sort end)
+        return kept
+    end)
+    if not ok then return false end
+    all, sharedNames = list, {}
+    for index, p in ipairs(all) do
+        p._index = index
+        for _, file in ipairs(p._files) do
+            local key = file.name:lower()
+            sharedNames[key] = (sharedNames[key] or 0) + 1
+        end
+    end
+    return true
+end
+
+-- "got" when this plugin's files are installed, "other" when a different plugin holds the same file
+-- name, "none" otherwise.
+local function stateOf(p)
+    local got = 0
+    for _, file in ipairs(p._files) do
+        if onDisk(file.name) then
+            local key = file.name:lower()
+            local mine
+            if owners[key] then
+                mine = owners[key] == p.id
+            else
+                -- Added by hand or by an older store.
+                mine = sharedNames[key] == 1 or sizeOnDisk(file.name) == file.size
+            end
+            if not mine then return "other" end
+            got = got + 1
+        end
+    end
+    return got > 0 and got == #p._files and "got" or "none"
+end
+
+local SORTS = { "Newest", "Oldest", "Name", "Author" }
+local COMPARE = {
+    Oldest = function(a, b) return a._index > b._index end,
+    Name = function(a, b)
+        if a._name ~= b._name then return a._name < b._name end
+        return a._index < b._index
+    end,
+    Author = function(a, b)
+        if a._person ~= b._person then return a._person < b._person end
+        return a._index < b._index
+    end,
+}
+
+-- `author:name` narrows to one person; otherwise every word has to appear somewhere.
+local function search(query, installedOnly, sort)
+    query = query:lower():gsub("^%s+", ""):gsub("%s+$", "")
+    local person = query:match("^author:%s*(.+)$")
+    local words = {}
+    if not person then
+        for word in query:gmatch("%S+") do table.insert(words, word) end
+    end
+
+    local found, score = {}, {}
+    for _, p in ipairs(all) do
+        local points = 0
+        if person and not p._person:find(person, 1, true) then points = nil end
+        for _, word in ipairs(words) do
+            local at = p._name:find(word, 1, true)
+            if at == 1 then points = points + 4
+            elseif at then points = points + 3
+            elseif p._person:find(word, 1, true) then points = points + 2
+            elseif p._about:find(word, 1, true) then points = points + 1
+            else points = nil break end
+        end
+        if points and (not installedOnly or stateOf(p) == "got") then
+            table.insert(found, p)
+            score[p] = points
+        end
+    end
+
+    if COMPARE[sort] then
+        table.sort(found, COMPARE[sort])
+    elseif #words > 0 then
+        table.sort(found, function(a, b)
+            if score[a] ~= score[b] then return score[a] > score[b] end
+            return a._index < b._index
+        end)
+    end
+    return found
+end
+
+---------------------------------------------------------------------------------------------------
+-- UI helpers
+---------------------------------------------------------------------------------------------------
+
+local SEMI, REGULAR = Enum.Font.SourceSansSemibold, Enum.Font.SourceSans
+local HOVER = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local SLIDE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local LEFT, MIDDLE_X = Enum.TextXAlignment.Left, Enum.TextXAlignment.Center
+
+-- Flat and square, like every Infinite Yield window.
+local function new(class, parent, props)
+    local object = Instance.new(class)
+    if object:IsA("GuiObject") then object.BorderSizePixel = 0 end
+    for key, value in pairs(props) do object[key] = value end
+    -- Parented last, so Roblox lays the object out once instead of once per property.
+    object.Parent = parent
+    return object
+end
+
+local function label(parent, props)
+    local object = new("TextLabel", nil, {
+        BackgroundTransparency = 1,
+        Font = REGULAR,
+        TextSize = 16,
+        TextColor3 = C.text,
+        TextXAlignment = LEFT,
+    })
+    for key, value in pairs(props) do object[key] = value end
+    object.Parent = parent
+    return object
+end
+
+local function animate(object, info, props)
+    TweenService:Create(object, info, props):Play()
+end
+
+-- Buttons change colour with their state, so hovering reads the attributes when it fires.
+local function paint(button, rest, over, ink)
+    button:SetAttribute("rest", rest)
+    button:SetAttribute("over", over)
+    button.BackgroundColor3 = rest
+    button.TextColor3 = ink
+end
+
+local function button(parent, props, rest, over, ink)
+    local object = new("TextButton", nil, { AutoButtonColor = false, Font = REGULAR, TextSize = 16, Text = "" })
+    for key, value in pairs(props) do object[key] = value end
+    paint(object, rest, over, ink)
+    object.MouseEnter:Connect(function() animate(object, HOVER, { BackgroundColor3 = object:GetAttribute("over") }) end)
+    object.MouseLeave:Connect(function() animate(object, HOVER, { BackgroundColor3 = object:GetAttribute("rest") }) end)
+    object.Parent = parent
+    return object
+end
+
+---------------------------------------------------------------------------------------------------
+-- Window
+---------------------------------------------------------------------------------------------------
+
+local function hiddenGui()
+    local ok, holder = pcall(function() return gethui() end)
+    return ok and typeof(holder) == "Instance" and holder or nil
+end
+
+for _, holder in ipairs({ CoreGui, LocalPlayer:FindFirstChild("PlayerGui") or CoreGui, hiddenGui() }) do
+    pcall(function()
+        local existing = holder:FindFirstChild(GUI_NAME)
+        if existing then existing:Destroy() end
+    end)
 end
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "IYStoreUI"
+gui.Name = GUI_NAME
 gui.ResetOnSpawn = false
-pcall(function()
-    gui.Parent = CORE
-end)
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 100
+pcall(function() gui.Parent = hiddenGui() or CoreGui end)
 if not gui.Parent then
-    gui.Parent = PLR:WaitForChild("PlayerGui")
+    gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 end
 
-local splash = Instance.new("Frame", gui)
-splash.Size = UDim2.new(0, 280, 0, 130)
-splash.Position = UDim2.new(0.5, 0, 0.5, 0)
-splash.AnchorPoint = Vector2.new(0.5, 0.5)
-splash.BackgroundColor3 = Color3.fromRGB(24, 24, 26)
-splash.BorderSizePixel = 0
+local CENTER = UDim2.new(0.5, 0, 0.5, 0)
+local MIDDLE = Vector2.new(0.5, 0.5)
+local BAR = 28
 
-Instance.new("UICorner", splash).CornerRadius = UDim.new(0, 8)
-Instance.new("UIStroke", splash).Color = Color3.fromRGB(48, 48, 52)
+-- Shown while the catalogue downloads for the first time.
+local splash = new("Frame", gui, {
+    Size = UDim2.new(0, 280, 0, 122), Position = CENTER, AnchorPoint = MIDDLE, BackgroundColor3 = C.back,
+})
+label(splash, {
+    Text = "Plugin Store", TextSize = 18, TextXAlignment = MIDDLE_X, BackgroundTransparency = 0,
+    BackgroundColor3 = C.panel, Size = UDim2.new(1, 0, 0, BAR),
+})
+local splashStatus = label(splash, {
+    Text = "Loading the catalogue...", TextXAlignment = MIDDLE_X,
+    Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 44),
+})
+local splashBar = new("Frame", splash, {
+    Size = UDim2.new(1, -40, 0, 4), Position = UDim2.new(0, 20, 0, 88), BackgroundColor3 = C.panel,
+})
+local splashFill = new("Frame", splashBar, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = C.text })
+local splashRetry = button(splash, {
+    Text = "Try again", Size = UDim2.new(0.5, -14, 0, 28), Position = UDim2.new(0, 10, 0, 82), Visible = false,
+}, C.text, C.mainHover, C.back)
+local splashClose = button(splash, {
+    Text = "Close", Size = UDim2.new(0.5, -14, 0, 28), Position = UDim2.new(0.5, 4, 0, 82), Visible = false,
+}, C.button, C.buttonHover, C.buttonText)
 
-local splashLogo = Instance.new("ImageLabel", splash)
-splashLogo.Size = UDim2.new(0, 36, 0, 36)
-splashLogo.Position = UDim2.new(0.5, -18, 0, 15)
-splashLogo.BackgroundTransparency = 1
-splashLogo.ScaleType = Enum.ScaleType.Fit
+local window = new("Frame", gui, {
+    Size = UDim2.new(0.94, 0, 0.88, 0), Position = CENTER, AnchorPoint = MIDDLE, BackgroundColor3 = C.back,
+    ClipsDescendants = true, Visible = false, Active = true,
+})
+new("UISizeConstraint", window, { MaxSize = Vector2.new(660, 430) })
 
-local splashTitle = Instance.new("TextLabel", splash)
-splashTitle.Text = "Plugin Store"
-splashTitle.Size = UDim2.new(1, 0, 0, 32)
-splashTitle.Position = UDim2.new(0, 0, 0, 52)
-splashTitle.TextColor3 = Color3.fromRGB(245, 245, 247)
-splashTitle.Font = Enum.Font.GothamBold
-splashTitle.TextSize = 16
-splashTitle.BackgroundTransparency = 1
+-- The window fades while it rises or sinks a few pixels. It only sits in the fading group during the
+-- animation, because Roblox draws a group's text less sharply on low graphics settings. Only the
+-- newest call may finish, so quick clicks can't overlap.
+local fader = new("CanvasGroup", gui, { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, GroupTransparency = 1 })
+local FADE_IN = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local FADE_OUT = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local windowTicket, windowHome = 0, CENTER
 
-local splashStatus = Instance.new("TextLabel", splash)
-splashStatus.Text = "Initializing..."
-splashStatus.Size = UDim2.new(1, 0, 0, 16)
-splashStatus.Position = UDim2.new(0, 0, 0, 76)
-splashStatus.TextColor3 = Color3.fromRGB(158, 158, 162)
-splashStatus.Font = Enum.Font.Gotham
-splashStatus.TextSize = 11
-splashStatus.BackgroundTransparency = 1
+local function showWindow(open, after)
+    windowTicket = windowTicket + 1
+    local ticket = windowTicket
+    if window.Parent == gui then windowHome = window.Position end
+    local lowered = windowHome + UDim2.new(0, 0, 0, 10)
 
-local bar = Instance.new("Frame", splash)
-bar.Size = UDim2.new(0.7, 0, 0, 2)
-bar.Position = UDim2.new(0.15, 0, 0.85, 0)
-bar.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
-bar.BorderSizePixel = 0
-
-local fill = Instance.new("Frame", bar)
-fill.Size = UDim2.new(0, 0, 1, 0)
-fill.BackgroundColor3 = Color3.fromRGB(245, 245, 247)
-fill.BorderSizePixel = 0
-
-local all = {}
-local cards = {}
-local busy = {}
-local cur = nil
-local window, details, installBtn, scrl, dTitle, dScrl
-
-local storeConfig = { useAnims = true }
-pcall(function()
-    if isfile and isfile("iy_store_config.json") and readfile then
-        local data = HS:JSONDecode(readfile("iy_store_config.json"))
-        if type(data) == "table" then storeConfig = data end
+    if window.Parent ~= fader then
+        fader.GroupTransparency = open and 1 or 0
+        window.Position = open and lowered or windowHome
+        window.Parent = fader
     end
-end)
+    window.Visible = true
 
-local function saveConfig()
-    if writefile then
-        pcall(function() writefile("iy_store_config.json", HS:JSONEncode(storeConfig)) end)
-    end
-end
-
-local HOVER = TweenInfo.new(0.12)
-local LIGHT, LIGHT_HOVER = Color3.fromRGB(245, 245, 247), Color3.fromRGB(255, 255, 255)
-local DARK, DARK_HOVER = Color3.fromRGB(44, 44, 48), Color3.fromRGB(54, 54, 58)
-local INK, MUTED = Color3.fromRGB(24, 24, 26), Color3.fromRGB(158, 158, 162)
-
-local function connectHover(btn, def, hover)
-    btn.MouseEnter:Connect(function()
-        TS:Create(btn, HOVER, { BackgroundColor3 = hover }):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TS:Create(btn, HOVER, { BackgroundColor3 = def }):Play()
+    local info = open and FADE_IN or FADE_OUT
+    animate(window, info, { Position = open and windowHome or lowered })
+    animate(fader, info, { GroupTransparency = open and 0 or 1 })
+    task.delay(info.Time, function()
+        if windowTicket ~= ticket or not gui.Parent then return end
+        window.Visible = open
+        window.Position = windowHome
+        window.Parent = gui
+        if after then after() end
     end)
 end
 
--- Install buttons change colour with their state, so hover reads it when it fires.
-local function connectInstallHover(btn)
-    btn.MouseEnter:Connect(function()
-        TS:Create(btn, HOVER, { BackgroundColor3 = btn:GetAttribute("got") and DARK_HOVER or LIGHT_HOVER }):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TS:Create(btn, HOVER, { BackgroundColor3 = btn:GetAttribute("got") and DARK or LIGHT }):Play()
-    end)
-end
-
-local function setInstallState(btn, got, text)
-    btn:SetAttribute("got", got)
-    btn.Text = text
-    btn.BackgroundColor3 = got and DARK or LIGHT
-    btn.TextColor3 = got and MUTED or INK
-end
-
--- Only the newest animation on a target may continue, so quick clicks can't overlap.
-local animTickets = {}
-local function playAnim(tgt, open, cb)
-    local ticket = (animTickets[tgt] or 0) + 1
-    animTickets[tgt] = ticket
-
-    local full = tgt == window and UDim2.new(0.9, 0, 0.85, 0) or UDim2.new(0.95, 0, 0.9, 0)
-    local line = UDim2.new(full.X.Scale, full.X.Offset, 0, 1)
-    local point = UDim2.new(0, 0, 0, 1)
-    local stroke = tgt:FindFirstChildOfClass("UIStroke")
-
-    local function finish()
-        tgt.Visible = open
-        tgt.Size = full
-        tgt.BackgroundTransparency = 0
-        if stroke then stroke.Transparency = 0 end
-        if cb then cb() end
-    end
-
-    if not storeConfig.useAnims then
-        finish()
-        return
-    end
-
-    local function tween(obj, time, direction, props, done)
-        local t = TS:Create(obj, TweenInfo.new(time, Enum.EasingStyle.Quint, direction), props)
-        if done then
-            t.Completed:Connect(function()
-                if animTickets[tgt] == ticket then done() end
-            end)
-        end
-        t:Play()
-    end
-
-    local Out, In = Enum.EasingDirection.Out, Enum.EasingDirection.In
-    if open then
-        tgt.Visible = true
-        tgt.Size = point
-        tgt.BackgroundTransparency = 1
-        if stroke then stroke.Transparency = 1 end
-        tween(tgt, 0.15, Out, { Size = line, BackgroundTransparency = 0 }, function()
-            if stroke then tween(stroke, 0.2, Out, { Transparency = 0 }) end
-            tween(tgt, 0.2, Out, { Size = full }, finish)
-        end)
-    else
-        if stroke then tween(stroke, 0.2, Out, { Transparency = 1 }) end
-        tween(tgt, 0.2, Out, { Size = line }, function()
-            tween(tgt, 0.15, In, { Size = point, BackgroundTransparency = 1 }, finish)
-        end)
-    end
-end
-
--- Derived once per plugin when the directory loads, instead of on every draw and search.
-local function preparePlugin(p)
-    local iy, titles, search = {}, {}, {}
-    for _, f in pairs(p.files or {}) do
-        local lower = f.filename:lower()
-        table.insert(search, lower)
-        if lower:sub(-3) == ".iy" then
-            table.insert(iy, f.filename)
-            table.insert(titles, f.filename:sub(1, -4))
-        end
-    end
-    p._iy = iy
-    p._title = #titles > 0 and table.concat(titles, ", ") or p.name or "nan"
-    p._search = table.concat(search, "\n")
-end
-
-local function isGot(p)
-    if not isfile then return false end
-    for _, name in ipairs(p._iy) do
-        if isfile(name) then return true end
-    end
-    return false
-end
-
--- The global input listeners only exist while a drag is in progress.
-local function dragGUI(handle, target)
+-- Drags `target` by `handle`, keeping it reachable. The global input listeners only exist while a
+-- drag is in progress. Returns a function telling whether the last press moved.
+local function draggable(handle, target, margin)
     local moved, ended
+    local dragged = false
     local function stop()
         if moved then moved:Disconnect() end
         if ended then ended:Disconnect() end
@@ -256,669 +622,654 @@ local function dragGUI(handle, target)
         local touch = input.UserInputType == Enum.UserInputType.Touch
         if not touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
         stop()
+        dragged = false
         local startInput, startPos = input.Position, target.Position
-        moved = UIS.InputChanged:Connect(function(change)
+        local corner, size, screen = target.AbsolutePosition - gui.AbsolutePosition, target.AbsoluteSize, gui.AbsoluteSize
+        moved = UserInputService.InputChanged:Connect(function(change)
             if touch and change ~= input then return end
             if not touch and change.UserInputType ~= Enum.UserInputType.MouseMovement then return end
             local delta = change.Position - startInput
+            if not dragged and math.abs(delta.X) + math.abs(delta.Y) < 6 then return end
+            dragged = true
+            local x = math.clamp(corner.X + delta.X, margin - size.X, math.max(margin - size.X, screen.X - margin))
+            local y = math.clamp(corner.Y + delta.Y, 0, math.max(0, screen.Y - margin))
             target.Position = UDim2.new(
-                startPos.X.Scale,
-                startPos.X.Offset + delta.X,
-                startPos.Y.Scale,
-                startPos.Y.Offset + delta.Y
+                startPos.X.Scale, startPos.X.Offset + x - corner.X,
+                startPos.Y.Scale, startPos.Y.Offset + y - corner.Y
             )
         end)
-        ended = UIS.InputEnded:Connect(function(finished)
+        ended = UserInputService.InputEnded:Connect(function(finished)
             if finished == input or (not touch and finished.UserInputType == Enum.UserInputType.MouseButton1) then
                 stop()
             end
         end)
     end)
     handle.Destroying:Connect(stop)
+    return function() return dragged end
 end
 
-local function updateDownBtn()
-    if not cur then return end
-    local got = isGot(cur)
-    setInstallState(installBtn, got, busy[cur.id] and "..." or got and "Installed" or "Install")
+local top = new("Frame", window, { Size = UDim2.new(1, 0, 0, BAR), BackgroundColor3 = C.panel, Active = true })
+draggable(top, window, 60)
+label(top, { Text = "Plugin Store", TextSize = 18, TextXAlignment = MIDDLE_X, Size = UDim2.new(1, 0, 1, 0) })
+local logo = new("ImageLabel", top, {
+    Size = UDim2.new(0, 18, 0, 18), Position = UDim2.new(0, 6, 0, 5), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
+})
+applyImage(SITE .. "/assets/Logo_Small.png", { logo })
+
+local function topButton(text, offset)
+    return button(top, {
+        Text = text, TextSize = 20, Size = UDim2.new(0, 34, 1, 0), Position = UDim2.new(1, offset, 0, 0), ZIndex = 2,
+    }, C.panel, C.button, C.text)
+end
+local closeBtn = topButton("×", -34)
+local minimizeBtn = topButton("–", -68)
+
+local openBtn = button(gui, {
+    Text = "Plugin Store", Size = UDim2.new(0, 96, 0, 30), Position = UDim2.new(1, -106, 0, 10), Visible = false,
+}, C.panel, C.button, C.text)
+local openBtnDragged = draggable(openBtn, openBtn, 40)
+
+-- The strip along the bottom: how many plugins are listed, and a message when something happened.
+local FOOT = 22
+local foot = new("Frame", window, {
+    Size = UDim2.new(1, 0, 0, FOOT), Position = UDim2.new(0, 0, 1, -FOOT), BackgroundColor3 = C.panel, ZIndex = 4,
+})
+local countLabel = label(foot, {
+    Text = "", TextSize = 14, TextColor3 = C.muted, Size = UDim2.new(1, -16, 1, 0), Position = UDim2.new(0, 8, 0, 0),
+})
+
+local notice = new("TextLabel", window, {
+    Visible = false, ZIndex = 5, BackgroundColor3 = C.button, TextColor3 = C.buttonText, Text = "",
+    Font = SEMI, TextSize = 15, TextWrapped = true, Size = UDim2.new(1, 0, 0, FOOT), Position = UDim2.new(0, 0, 1, 0),
+})
+local noticeTicket = 0
+local function say(text)
+    noticeTicket = noticeTicket + 1
+    local ticket = noticeTicket
+    local height = #text * 7 > window.AbsoluteSize.X - 16 and 40 or 26
+    notice.Text = text
+    notice.Size = UDim2.new(1, 0, 0, height)
+    notice.Visible = true
+    animate(notice, SLIDE, { Position = UDim2.new(0, 0, 1, -height) })
+    task.delay(math.max(3, #text * 0.06), function()
+        if ticket ~= noticeTicket or not gui.Parent then return end
+        animate(notice, SLIDE, { Position = UDim2.new(0, 0, 1, 0) })
+        task.wait(SLIDE.Time)
+        if ticket == noticeTicket then notice.Visible = false end
+    end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- List
+---------------------------------------------------------------------------------------------------
+
+-- Side by side when there is room; on a phone the open plugin slides over the list.
+local LIST_WIDTH = 270
+local wide = true
+local listView = new("Frame", window, { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, BAR) })
+
+local searchBox = new("TextBox", listView, {
+    PlaceholderText = "Search plugins or authors", Text = "", ClearTextOnFocus = false,
+    Size = UDim2.new(1, -12, 0, 28), Position = UDim2.new(0, 6, 0, 6),
+    BackgroundColor3 = C.panel, TextColor3 = C.text, PlaceholderColor3 = C.muted,
+    Font = REGULAR, TextSize = 17, TextXAlignment = LEFT, ClipsDescendants = true,
+})
+new("UIPadding", searchBox, { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+
+local function tab(text, scale, x, xOffset, width)
+    return button(listView, {
+        Text = text, TextSize = 15, Size = UDim2.new(scale, width, 0, 24), Position = UDim2.new(x, xOffset, 0, 38),
+    }, C.panel, C.button, C.muted)
+end
+local allTab = tab("All", 0.2, 0, 6, -6)
+local installedTab = tab("Installed", 0.36, 0.2, 2, -4)
+local sortTab = tab("Newest first", 0.44, 0.56, 2, -8)
+
+local list = new("ScrollingFrame", listView, {
+    Size = UDim2.new(1, -8, 1, -70), Position = UDim2.new(0, 6, 0, 68), BackgroundTransparency = 1,
+    ScrollBarThickness = 6, ScrollBarImageColor3 = C.scroll, CanvasSize = UDim2.new(0, 0, 0, 0),
+    ScrollingDirection = Enum.ScrollingDirection.Y,
+})
+
+local empty = new("Frame", listView, {
+    Size = UDim2.new(1, -24, 0, 90), Position = UDim2.new(0, 12, 0, 96), BackgroundTransparency = 1, Visible = false,
+})
+local emptyText = label(empty, {
+    Text = "", Size = UDim2.new(1, 0, 0, 44), TextWrapped = true, TextXAlignment = MIDDLE_X, TextColor3 = C.muted,
+})
+local emptyBtn = button(empty, {
+    Text = "Show every plugin", Size = UDim2.new(0, 140, 0, 28), Position = UDim2.new(0.5, -70, 0, 52),
+}, C.button, C.buttonHover, C.buttonText)
+
+local openDetails, install, remove
+local current = nil -- The open plugin.
+
+local ROW, CARD = 46, 44
+local function makeCard()
+    local frame = button(list, { Name = "PluginCard", Visible = false }, C.panel, C.rowHover, C.text)
+    local card = { frame = frame }
+    card.title = label(frame, {
+        Font = SEMI, TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd,
+        Size = UDim2.new(1, -70, 0, 20), Position = UDim2.new(0, 8, 0, 3),
+    })
+    card.meta = label(frame, {
+        TextSize = 14, TextColor3 = C.muted, TextTruncate = Enum.TextTruncate.AtEnd,
+        Size = UDim2.new(1, -70, 0, 16), Position = UDim2.new(0, 8, 0, 23),
+    })
+    card.get = button(frame, {
+        TextSize = 15, Size = UDim2.new(0, 48, 0, 28), Position = UDim2.new(1, -54, 0, 8),
+    }, C.button, C.buttonHover, C.buttonText)
+
+    frame.MouseButton1Click:Connect(function() openDetails(card.plugin) end)
+    card.get.MouseButton1Click:Connect(function()
+        -- Removing or replacing a plugin starts from its details, where it is explained.
+        if stateOf(card.plugin) == "none" then install(card.plugin) else openDetails(card.plugin) end
+    end)
+    return card
 end
 
 local function updateCard(card)
-    local got = isGot(card.plugin)
-    setInstallState(card.gb, got, busy[card.plugin.id] and "..." or got and "GOT" or "GET")
-    card.db.Visible = got
+    local p = card.plugin
+    local state = stateOf(p)
+    local rest = wide and current == p and C.button or C.panel
+    paint(card.frame, rest, rest == C.button and C.button or C.rowHover, C.text)
+    if busy[p.id] then
+        card.get.Text = "..."
+        paint(card.get, rest, rest, C.muted)
+    elseif state == "got" then
+        card.get.Text = "Got"
+        paint(card.get, rest, rest, C.muted)
+    elseif failed[p.id] then
+        card.get.Text = "Retry"
+        paint(card.get, C.button, C.buttonHover, C.warn)
+    elseif state == "other" then
+        card.get.Text = "Swap"
+        paint(card.get, C.button, C.buttonHover, C.warn)
+    else
+        card.get.Text = "Get"
+        paint(card.get, rest == C.button and C.buttonHover or C.button, C.buttonHover, C.buttonText)
+    end
 end
 
--- Several plugins can ship the same file name, so update every card sharing one.
-local function refreshPlugin(p)
-    local names = {}
-    for _, name in ipairs(p._iy) do names[name] = true end
-    for _, card in pairs(cards) do
-        for _, name in ipairs(card.plugin._iy) do
-            if names[name] then
-                updateCard(card)
-                break
-            end
+-- There are only as many cards as fit on screen. Scrolling hands the ones that leave to the plugins
+-- that arrive, so a thousand plugins cost the same as twenty.
+local shown, pool = {}, {}
+
+local function layoutList()
+    list.CanvasSize = UDim2.new(0, 0, 0, math.max(0, #shown * ROW - (ROW - CARD)))
+    local needed = math.ceil(list.AbsoluteSize.Y / ROW) + 1
+    while #pool < needed do table.insert(pool, makeCard()) end
+
+    local first = math.max(0, math.floor(list.CanvasPosition.Y / ROW))
+    local used = {}
+    for index = first + 1, math.min(#shown, first + needed) do
+        -- The same plugin keeps its card while it stays on screen.
+        local slot = (index - 1) % #pool + 1
+        local card, p = pool[slot], shown[index]
+        used[slot] = true
+        if card.plugin ~= p then
+            card.plugin = p
+            card.title.Text = p._title
+            card.meta.Text = p._author .. ", " .. p._date
+            updateCard(card)
+        end
+        card.frame.Position = UDim2.new(0, 0, 0, (index - 1) * ROW)
+        card.frame.Size = UDim2.new(1, -8, 0, CARD)
+        card.frame.Visible = true
+    end
+    for slot, card in ipairs(pool) do
+        if not used[slot] then
+            card.frame.Visible = false
+            card.plugin = nil
         end
     end
-    updateDownBtn()
 end
 
-local function md(s)
-    if type(s) ~= "string" or s == "" then return "" end
-    
-    s = s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
-    
-    local blocks = {}
-    s = s:gsub("```(.-)```", function(c)
-        table.insert(blocks, c)
-        return "\001" .. #blocks .. "\001"
-    end)
-    
-    local inlines = {}
-    s = s:gsub("`([^`\n]+)`", function(c)
-        table.insert(inlines, c)
-        return "\002" .. #inlines .. "\002"
-    end)
-    
-    s = "\n" .. s
-    s = s:gsub("\n&gt;&gt;&gt; (.*)", "\n<font color='#808080'><i>%1</i></font>")
-    s = s:gsub("\n&gt; ([^\n]+)", "\n<font color='#808080'><i>%1</i></font>")
-    s = s:gsub("\n### ([^\n]+)", "\n<font size='15'><b>%1</b></font>")
-    s = s:gsub("\n## ([^\n]+)", "\n<font size='17'><b>%1</b></font>")
-    s = s:gsub("\n# ([^\n]+)", "\n<font size='21'><b>%1</b></font>")
-    s = s:gsub("\n%-# ([^\n]+)", "\n<font size='10' color='#707070'>%1</font>")
-    s = s:gsub("\n%- ([^\n]+)", "\n• %1")
-    s = s:gsub("\n%* ([^\n]+)", "\n• %1")
-    s = s:sub(2)
-    
-    s = s:gsub("%[([^\n]-)%]%(([^\n]-)%)", "<font color='#5865F2'><u>%1</u></font>")
-    
-    s = s:gsub("%*%*%*([^\n]-)%*%*%*", "<b><i>%1</i></b>")
-    s = s:gsub("%*%*([^\n]-)%*%*", "<b>%1</b>")
-    s = s:gsub("__([^\n]-)__", "<u>%1</u>")
-    s = s:gsub("%*([^\n]-)%*", "<i>%1</i>")
-    s = s:gsub("_([^\n]-)_", "<i>%1</i>")
-    s = s:gsub("~~([^\n]-)~~", "<s>%1</s>")
-    s = s:gsub("||([^\n]-)||", "<font color='#404040'>[Spoiler: %1]</font>")
-    
-    s = s:gsub("&lt;@!?%d+&gt;", "<font color='#5865F2'>@user</font>")
-    s = s:gsub("&lt;#%d+&gt;", "<font color='#5865F2'>#channel</font>")
-    s = s:gsub("&lt;@&amp;%d+&gt;", "<font color='#5865F2'>@role</font>")
-    s = s:gsub("&lt;a?:([^\n]-):%d+&gt;", ":%1:")
-    
-    for i = 1, #inlines do
-        local safe = inlines[i]:gsub("%%", "%%%%")
-        s = s:gsub("\002" .. i .. "\002", "<font face='RobotoMono' color='#A0A0A0'>" .. safe .. "</font>")
-    end
-    for i = 1, #blocks do
-        local c = blocks[i]
-        c = c:gsub("^%w+\n", "")
-        local safe = c:gsub("%%", "%%%%")
-        s = s:gsub("\001" .. i .. "\001", "<font face='RobotoMono' color='#A0A0A0'>" .. safe .. "</font>")
-    end
-    
-    return s
+list:GetPropertyChangedSignal("CanvasPosition"):Connect(layoutList)
+list:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutList)
+
+local installedOnly, sortIndex = false, 1
+
+local function styleTabs()
+    paint(allTab, installedOnly and C.panel or C.button, C.button, installedOnly and C.muted or C.buttonText)
+    paint(installedTab, installedOnly and C.button or C.panel, C.button, installedOnly and C.buttonText or C.muted)
+    local sort = SORTS[sortIndex]
+    sortTab.Text = sortIndex <= 2 and sort .. " first" or "By " .. sort:lower()
 end
 
-window = Instance.new("Frame", gui)
-window.Size = UDim2.new(0.9, 0, 0.85, 0)
-window.Position = UDim2.new(0.5, 0, 0.5, 0)
-window.AnchorPoint = Vector2.new(0.5, 0.5)
-window.BackgroundColor3 = Color3.fromRGB(24, 24, 26)
-window.BorderSizePixel = 0
-window.ClipsDescendants = true
-window.Visible = false
+local function refreshList(keepScroll)
+    shown = search(searchBox.Text, installedOnly, SORTS[sortIndex])
+    local narrowed = installedOnly or searchBox.Text:find("%S") ~= nil
+    countLabel.Text = narrowed and #shown .. " of " .. #all or plural(#all, "plugin")
+    empty.Visible = #shown == 0
+    list.Visible = #shown > 0
+    if #shown == 0 then
+        emptyText.Text = searchBox.Text:find("%S") and 'Nothing matches "' .. searchBox.Text .. '".'
+            or "You have not installed any plugins yet."
+    end
+    if not keepScroll then list.CanvasPosition = Vector2.new(0, 0) end
+    layoutList()
+end
 
-Instance.new("UISizeConstraint", window).MaxSize = Vector2.new(460, 500)
-Instance.new("UICorner", window).CornerRadius = UDim.new(0, 8)
-Instance.new("UIStroke", window).Color = Color3.fromRGB(48, 48, 52)
-Instance.new("UIScale", window)
+---------------------------------------------------------------------------------------------------
+-- Details
+---------------------------------------------------------------------------------------------------
 
-local top = Instance.new("Frame", window)
-top.Size = UDim2.new(1, 0, 0, 40)
-top.BackgroundTransparency = 1
-top.BorderSizePixel = 0
-top.ZIndex = 2
-dragGUI(top, window)
+local details = new("Frame", window, { BackgroundColor3 = C.panel, ZIndex = 2, Visible = false, Active = true })
+local dTitle = label(details, {
+    Font = SEMI, TextSize = 22, TextTruncate = Enum.TextTruncate.AtEnd,
+    Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 8),
+})
+local dMeta = label(details, {
+    TextSize = 15, TextColor3 = C.muted, TextTruncate = Enum.TextTruncate.AtEnd,
+    Size = UDim2.new(1, -24, 0, 18), Position = UDim2.new(0, 12, 0, 34),
+})
+local backBtn = button(details, { Text = "Back", Size = UDim2.new(0, 60, 0, 30) }, C.button, C.buttonHover, C.buttonText)
+local mainBtn = button(details, { Text = "Install", Font = SEMI, Size = UDim2.new(0, 110, 0, 30) }, C.text, C.mainHover, C.back)
+local copyBtn = button(details, { Text = "Copy link", Size = UDim2.new(0, 80, 0, 30) }, C.button, C.buttonHover, C.buttonText)
+local dScroll = new("ScrollingFrame", details, {
+    Size = UDim2.new(1, -16, 1, -106), Position = UDim2.new(0, 12, 0, 102), BackgroundTransparency = 1,
+    CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollBarThickness = 6, ScrollBarImageColor3 = C.scroll, ScrollingDirection = Enum.ScrollingDirection.Y,
+})
 
-local topSeparator = Instance.new("Frame", top)
-topSeparator.Size = UDim2.new(1, 0, 0, 1)
-topSeparator.Position = UDim2.new(0, 0, 1, -1)
-topSeparator.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-topSeparator.BorderSizePixel = 0
-topSeparator.ZIndex = 2
+local detailsTicket = 0
+local BODY = -BAR - FOOT
 
-local logo = Instance.new("ImageLabel", top)
-logo.Size = UDim2.new(0, 24, 0, 24)
-logo.Position = UDim2.new(0, 12, 0, 8)
-logo.BackgroundTransparency = 1
-logo.ScaleType = Enum.ScaleType.Fit
-logo.ZIndex = 3
-applyImage(API .. "/assets/Logo_Small.png", splashLogo, logo)
+local function layoutPanes()
+    wide = window.AbsoluteSize.X >= 560
+    listView.Size = wide and UDim2.new(0, LIST_WIDTH, 1, BODY) or UDim2.new(1, 0, 1, BODY)
+    details.Size = wide and UDim2.new(1, -LIST_WIDTH, 1, BODY) or UDim2.new(1, 0, 1, BODY)
+    details.Position = UDim2.new(0, wide and LIST_WIDTH or 0, 0, BAR)
+    details.Visible = wide or current ~= nil
+    listView.Visible = wide or current == nil
+    backBtn.Visible = not wide
+    local x = 12
+    for _, object in ipairs({ backBtn, mainBtn, copyBtn }) do
+        if object ~= backBtn or not wide then
+            object.Position = UDim2.new(0, x, 0, 62)
+            x = x + object.Size.X.Offset + 6
+        end
+    end
+end
+window:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPanes)
+layoutPanes()
 
-local title = Instance.new("TextLabel", top)
-title.Text = "Plugin Store"
-title.TextColor3 = Color3.fromRGB(245, 245, 247)
-title.BackgroundTransparency = 1
-title.Size = UDim2.new(1, -120, 1, 0)
-title.Position = UDim2.new(0, 44, 0, 0)
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Font = Enum.Font.GothamBold
-title.TextSize = 13
-title.ZIndex = 3
+local function updateDetails()
+    if not current then return end
+    local state = stateOf(current)
+    if busy[current.id] then
+        mainBtn.Text = "Installing..."
+        paint(mainBtn, C.back, C.back, C.muted)
+    elseif state == "got" then
+        mainBtn.Text = delfile and "Remove" or "Installed"
+        paint(mainBtn, delfile and C.button or C.back, delfile and C.buttonHover or C.back, delfile and C.buttonText or C.muted)
+    else
+        mainBtn.Text = failed[current.id] and "Try again" or state == "other" and "Replace" or "Install"
+        paint(mainBtn, C.text, C.mainHover, C.back)
+    end
+end
 
-local close = Instance.new("TextButton", top)
-close.Text = "X"
-close.Size = UDim2.new(0, 40, 1, 0)
-close.Position = UDim2.new(1, -40, 0, 0)
-close.BackgroundTransparency = 1
-close.TextColor3 = Color3.fromRGB(158, 158, 162)
-close.Font = Enum.Font.GothamMedium
-close.TextSize = 14
-close.BorderSizePixel = 0
-close.ZIndex = 10
-close.Active = true
+local function refreshStates()
+    disk = {}
+    for _, card in ipairs(pool) do
+        if card.plugin then updateCard(card) end
+    end
+    updateDetails()
+end
 
-local min = Instance.new("TextButton", top)
-min.Text = "-"
-min.Size = UDim2.new(0, 40, 1, 0)
-min.Position = UDim2.new(1, -80, 0, 0)
-min.BackgroundTransparency = 1
-min.TextColor3 = Color3.fromRGB(158, 158, 162)
-min.Font = Enum.Font.GothamMedium
-min.TextSize = 16
-min.BorderSizePixel = 0
-min.ZIndex = 10
-min.Active = true
+local function flow(parent, order, props)
+    local object = label(parent, {
+        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        TextWrapped = true, RichText = true,
+    })
+    for key, value in pairs(props) do object[key] = value end
+    return object
+end
 
-local animBtn = Instance.new("TextButton", top)
-animBtn.Text = storeConfig.useAnims and "★" or "☆"
-animBtn.Size = UDim2.new(0, 40, 1, 0)
-animBtn.Position = UDim2.new(1, -120, 0, 0)
-animBtn.BackgroundTransparency = 1
-animBtn.TextColor3 = storeConfig.useAnims and Color3.fromRGB(245, 245, 247) or Color3.fromRGB(158, 158, 162)
-animBtn.Font = Enum.Font.GothamMedium
-animBtn.TextSize = 16
-animBtn.BorderSizePixel = 0
-animBtn.ZIndex = 10
-animBtn.Active = true
+local function panel(order)
+    local frame = new("Frame", dScroll, {
+        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.back,
+    })
+    new("UIListLayout", frame, { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder })
+    new("UIPadding", frame, {
+        PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8),
+        PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 0),
+    })
+    return frame
+end
 
-animBtn.MouseButton1Click:Connect(function()
-    storeConfig.useAnims = not storeConfig.useAnims
-    animBtn.Text = storeConfig.useAnims and "★" or "☆"
-    animBtn.TextColor3 = storeConfig.useAnims and Color3.fromRGB(245, 245, 247) or Color3.fromRGB(158, 158, 162)
-    saveConfig()
-end)
+local function picture(parent, order, url)
+    local image = new("ImageLabel", parent, {
+        LayoutOrder = order, Size = UDim2.new(1, -10, 0, 170), BackgroundColor3 = C.back, ScaleType = Enum.ScaleType.Fit,
+    })
+    -- Many old links have expired, and animated pictures are not supported.
+    applyImage(url, { image }, function() image:Destroy() end)
+end
 
-local box = Instance.new("TextBox", window)
-box.PlaceholderText = "Search directory..."
-box.Text = ""
-box.Size = UDim2.new(1, -24, 0, 32)
-box.Position = UDim2.new(0, 12, 0, 52)
-box.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
-box.TextColor3 = Color3.fromRGB(245, 245, 247)
-box.PlaceholderColor3 = Color3.fromRGB(158, 158, 162)
-box.BorderSizePixel = 0
-box.Font = Enum.Font.Gotham
-box.TextSize = 13
-box.TextXAlignment = Enum.TextXAlignment.Left
-
-Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
-Instance.new("UIStroke", box).Color = Color3.fromRGB(48, 48, 52)
-Instance.new("UIPadding", box).PaddingLeft = UDim.new(0, 10)
-
-scrl = Instance.new("ScrollingFrame", window)
-scrl.Size = UDim2.new(1, -20, 1, -100)
-scrl.Position = UDim2.new(0, 10, 0, 94)
-scrl.BackgroundColor3 = Color3.fromRGB(24, 24, 26)
-scrl.BorderSizePixel = 0
-scrl.ScrollBarThickness = 2
-scrl.ScrollBarImageColor3 = Color3.fromRGB(44, 44, 48)
-scrl.CanvasSize = UDim2.new(0, 0, 0, 0)
-scrl.AutomaticCanvasSize = Enum.AutomaticSize.Y
-
-local gl = Instance.new("UIGridLayout", scrl)
-gl.CellPadding = UDim2.new(0, 8, 0, 8)
-gl.CellSize = UDim2.new(0.5, -4, 0, 52)
-gl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-gl.SortOrder = Enum.SortOrder.LayoutOrder
-
-details = Instance.new("Frame", gui)
-details.Size = UDim2.new(0.95, 0, 0.9, 0)
-details.Position = UDim2.new(0.5, 0, 0.5, 0)
-details.AnchorPoint = Vector2.new(0.5, 0.5)
-details.BackgroundColor3 = Color3.fromRGB(24, 24, 26)
-details.BorderSizePixel = 0
-details.ClipsDescendants = true
-details.ZIndex = 15
-details.Visible = false
-
-Instance.new("UISizeConstraint", details).MaxSize = Vector2.new(420, 400)
-Instance.new("UICorner", details).CornerRadius = UDim.new(0, 8)
-Instance.new("UIStroke", details).Color = Color3.fromRGB(48, 48, 52)
-Instance.new("UIScale", details)
-
-dTitle = Instance.new("TextLabel", details)
-dTitle.Size = UDim2.new(1, -24, 0, 36)
-dTitle.Position = UDim2.new(0, 12, 0, 8)
-dTitle.BackgroundTransparency = 1
-dTitle.TextColor3 = Color3.fromRGB(245, 245, 247)
-dTitle.Font = Enum.Font.GothamBold
-dTitle.TextSize = 16
-dTitle.ZIndex = 16
-dTitle.TextXAlignment = Enum.TextXAlignment.Left
-
-dScrl = Instance.new("ScrollingFrame", details)
-dScrl.Size = UDim2.new(1, -24, 1, -100)
-dScrl.Position = UDim2.new(0, 12, 0, 52)
-dScrl.BackgroundTransparency = 1
-dScrl.CanvasSize = UDim2.new(0, 0, 0, 0)
-dScrl.AutomaticCanvasSize = Enum.AutomaticSize.Y
-dScrl.ScrollBarThickness = 2
-dScrl.ZIndex = 16
-dScrl.ScrollBarImageColor3 = Color3.fromRGB(44, 44, 48)
-
-local dl = Instance.new("UIListLayout", dScrl)
-dl.Padding = UDim.new(0, 8)
-
-installBtn = Instance.new("TextButton", details)
-installBtn.Text = "Install"
-installBtn.Size = UDim2.new(0.5, -16, 0, 36)
-installBtn.Position = UDim2.new(0, 12, 1, -42)
-installBtn.BackgroundColor3 = Color3.fromRGB(245, 245, 247)
-installBtn.TextColor3 = Color3.fromRGB(24, 24, 26)
-installBtn.Font = Enum.Font.GothamMedium
-installBtn.TextSize = 14
-installBtn.ZIndex = 17
-installBtn.BorderSizePixel = 0
-installBtn.Active = true
-Instance.new("UICorner", installBtn).CornerRadius = UDim.new(0, 6)
-
-local backBtn = Instance.new("TextButton", details)
-backBtn.Text = "Close"
-backBtn.Size = UDim2.new(0.5, -16, 0, 36)
-backBtn.Position = UDim2.new(0.5, 4, 1, -42)
-backBtn.BackgroundColor3 = Color3.fromRGB(44, 44, 48)
-backBtn.TextColor3 = Color3.fromRGB(245, 245, 247)
-backBtn.BorderSizePixel = 0
-backBtn.ZIndex = 17
-backBtn.Font = Enum.Font.GothamMedium
-backBtn.TextSize = 14
-backBtn.Active = true
-Instance.new("UICorner", backBtn).CornerRadius = UDim.new(0, 6)
-
-local openBtn = Instance.new("TextButton", gui)
-openBtn.Text = "Store"
-openBtn.Size = UDim2.new(0, 60, 0, 30)
-openBtn.Position = UDim2.new(1, -70, 0, 10)
-openBtn.BackgroundColor3 = Color3.fromRGB(245, 245, 247)
-openBtn.TextColor3 = Color3.fromRGB(24, 24, 26)
-openBtn.Visible = false
-openBtn.Font = Enum.Font.GothamBold
-openBtn.TextSize = 12
-openBtn.BorderSizePixel = 0
-openBtn.Active = true
-Instance.new("UICorner", openBtn).CornerRadius = UDim.new(0, 6)
-
-connectInstallHover(installBtn)
-connectHover(backBtn, Color3.fromRGB(44, 44, 48), Color3.fromRGB(54, 54, 58))
-connectHover(openBtn, Color3.fromRGB(245, 245, 247), Color3.fromRGB(255, 255, 255))
-
-openBtn.MouseButton1Click:Connect(function()
-    openBtn.Visible = false
-    playAnim(window, true)
-end)
-
--- The store can be used before Infinite Yield finishes loading, so wait for it here.
-local function registerPlugins(names)
+local function showCommands(p, ticket)
+    local file = p._files[1]
+    if (file.size or 0) > COMMAND_SCAN_LIMIT then return end
     task.spawn(function()
-        local add = addPlugin or (shared and shared.addPlugin)
-        while not add and os.clock() - startedAt < IY_WAIT do
-            task.wait(0.1)
-            add = addPlugin or (shared and shared.addPlugin)
+        local code = fetchPluginFile(file)
+        if not code or ticket ~= detailsTicket or not gui.Parent then return end
+        local found = findCommands(code)
+        if #found == 0 then return end
+        local lines = {}
+        for i = 1, math.min(#found, 80) do
+            local command = found[i]
+            local about = command.about ~= "" and "\n" .. MUTED_TAG .. escape(command.about) .. "</font>" or ""
+            table.insert(lines, "<b>" .. escape(command.usage) .. "</b>" .. about)
         end
-        if not add then return end
-        for _, name in ipairs(names) do
-            if not isfile or isfile(name) then
-                pcall(add, name)
-            end
-        end
+        if #found > #lines then table.insert(lines, "and " .. #found - #lines .. " more") end
+        local box = panel(20)
+        flow(box, 1, { Text = plural(#found, "command"), TextSize = 14, TextColor3 = C.muted })
+        flow(box, 2, { Text = table.concat(lines, "\n") })
     end)
 end
 
-local function downloadPlugin(p)
-    if busy[p.id] then return end
-    busy[p.id] = true
-    refreshPlugin(p)
-    task.spawn(function()
-        local saved = {}
-        for _, name in ipairs(p._iy) do
-            local ok = pcall(function()
-                writefile(name, game:HttpGet(API .. "/plugins/" .. p.id .. "/" .. name))
-            end)
-            if ok then table.insert(saved, name) end
-        end
-        busy[p.id] = nil
-        refreshPlugin(p)
-        if #saved > 0 then
-            registerPlugins(saved)
-        else
-            local card = cards[p.id]
-            if card then card.gb.Text = "ERR" end
-            if cur and cur.id == p.id then installBtn.Text = "ERR" end
-        end
-    end)
-end
-
-local function remPlugin(p)
-    if not delfile then return end
-    for _, name in ipairs(p._iy) do
-        pcall(function()
-            local del = deletePlugin or (shared and shared.deletePlugin)
-            if del then del(name) end
-        end)
-        pcall(delfile, name)
-    end
-    refreshPlugin(p)
-end
-
-local function showInfo(p)
-    cur = p
-    updateDownBtn()
-    for _, item in pairs(dScrl:GetChildren()) do
-        if not item:IsA("UIListLayout") then
-            item:Destroy()
-        end
-    end
+function openDetails(p)
+    if not p then return end
+    current = p
+    detailsTicket = detailsTicket + 1
+    local ticket = detailsTicket
+    refreshStates()
+    dScroll:ClearAllChildren()
+    new("UIListLayout", dScroll, { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder })
+    dScroll.CanvasPosition = Vector2.new(0, 0)
     dTitle.Text = p._title
-    dScrl.CanvasPosition = Vector2.new(0, 0)
-    playAnim(details, true)
-    local desc = md(p.description)
-    if desc ~= "" then
-        local t = Instance.new("TextLabel", dScrl)
-        t.Text = desc
-        t.Size = UDim2.new(1, 0, 0, 0)
-        t.AutomaticSize = Enum.AutomaticSize.Y
-        t.ZIndex = 16
-        t.RichText = true
-        t.TextWrapped = true
-        t.TextColor3 = Color3.fromRGB(158, 158, 162)
-        t.BackgroundTransparency = 1
-        t.Font = Enum.Font.Gotham
-        t.TextSize = 13
-        t.TextXAlignment = Enum.TextXAlignment.Left
+    dMeta.Text = p._author .. ", " .. p._date .. ", " .. formatBytes(p._bytes)
+
+    if stateOf(p) == "other" then
+        flow(dScroll, 1, { TextColor3 = C.warn, Text = "You already have a different plugin saved as "
+            .. escape(p._files[1].name) .. ". Installing this one replaces it." })
     end
-    if p.embeds then
-        for _, em in pairs(p.embeds) do
-            if em.title or (em.video and em.video.url) or (em.thumbnail and em.thumbnail.url) or (em.image and em.image.url) then
-                local f = Instance.new("Frame", dScrl)
-                f.Size = UDim2.new(1, 0, 0, 0)
-                f.AutomaticSize = Enum.AutomaticSize.Y
-                f.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
-                f.BorderSizePixel = 0
-                f.ZIndex = 16
+    if type(p.loadstring_urls) == "table" and #p.loadstring_urls > 0 then
+        flow(dScroll, 2, { TextColor3 = C.warn,
+            Text = "Loads code from another address, which can change after it was posted." })
+    end
+    local about = markdown(p.description)
+    flow(dScroll, 10, { Text = about ~= "" and about or "The author posted this without a description." })
+    showCommands(p, ticket)
 
-                Instance.new("UICorner", f).CornerRadius = UDim.new(0, 6)
-                Instance.new("UIStroke", f).Color = Color3.fromRGB(48, 48, 52)
-                Instance.new("UIListLayout", f).Padding = UDim.new(0, 6)
-
-                local pad = Instance.new("UIPadding", f)
-                pad.PaddingTop = UDim.new(0, 8)
-                pad.PaddingBottom = UDim.new(0, 8)
-                pad.PaddingLeft = UDim.new(0, 8)
-                pad.PaddingRight = UDim.new(0, 8)
-
-                if em.title then
-                    local tLabel = Instance.new("TextLabel", f)
-                    tLabel.Text = em.title
-                    tLabel.Size = UDim2.new(1, 0, 0, 22)
-                    tLabel.TextColor3 = Color3.fromRGB(245, 245, 247)
-                    tLabel.BackgroundTransparency = 1
-                    tLabel.Font = Enum.Font.GothamBold
-                    tLabel.TextSize = 13
-                    tLabel.ZIndex = 17
-                    tLabel.TextXAlignment = Enum.TextXAlignment.Left
-                end
-                local dText = md(em.description)
-                if dText ~= "" then
-                    local dLabel = Instance.new("TextLabel", f)
-                    dLabel.Text = dText
-                    dLabel.Size = UDim2.new(1, 0, 0, 0)
-                    dLabel.AutomaticSize = Enum.AutomaticSize.Y
-                    dLabel.TextColor3 = Color3.fromRGB(158, 158, 162)
-                    dLabel.BackgroundTransparency = 1
-                    dLabel.ZIndex = 17
-                    dLabel.Font = Enum.Font.Gotham
-                    dLabel.TextSize = 12
-                    dLabel.TextXAlignment = Enum.TextXAlignment.Left
-                    dLabel.TextWrapped = true
-                    dLabel.RichText = true
-                end
-                local imgUrl = (em.image and em.image.url) or (em.thumbnail and em.thumbnail.url)
-                if imgUrl then
-                    local imgLabel = Instance.new("ImageLabel", f)
-                    imgLabel.Size = UDim2.new(1, 0, 0, 160)
-                    imgLabel.ZIndex = 17
-                    imgLabel.ClipsDescendants = true
-                    imgLabel.BackgroundColor3 = Color3.fromRGB(24, 24, 26)
-                    imgLabel.ScaleType = Enum.ScaleType.Fit
-                    Instance.new("UICorner", imgLabel).CornerRadius = UDim.new(0, 4)
-                    applyImage(imgUrl, imgLabel)
-                end
-            end
+    local order = 30
+    for _, f in ipairs(p.files or {}) do
+        local ext = f.filename:lower():match("%.(%w+)$")
+        if ext == "png" or ext == "jpg" or ext == "jpeg" then
+            picture(dScroll, order, f.url:find("^https?://") and f.url or SITE .. "/" .. f.url)
+            order = order + 1
         end
     end
-end
+    for _, em in ipairs(p.embeds or {}) do
+        local text = {}
+        if em.title then table.insert(text, "<b>" .. escape(em.title) .. "</b>") end
+        if em.description then table.insert(text, markdown(em.description)) end
+        local url = (em.image and em.image.url) or (em.thumbnail and em.thumbnail.url)
+        local box = #text > 0 and panel(order) or dScroll
+        if #text > 0 then flow(box, 1, { Text = table.concat(text, "\n"), TextSize = 15 }) end
+        if type(url) == "string" and url ~= "" then picture(box, order, url) end
+        order = order + 1
+    end
 
-local ROW_HEIGHT = 60
-local VIEW_HEIGHT = 400
-local BUFFER_ROWS = 6
-local FRAME_BUDGET = 0.006
-
-local function makeCard(p)
-    local card = Instance.new("TextButton")
-    card.Name = "PluginCard"
-    card.Text = ""
-    card.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
-    card.BorderSizePixel = 0
-
-    Instance.new("UICorner", card).CornerRadius = UDim.new(0, 6)
-    Instance.new("UIStroke", card).Color = Color3.fromRGB(48, 48, 52)
-
-    local name = Instance.new("TextLabel", card)
-    name.Name = "PluginName"
-    name.Text = p._title
-    name.Size = UDim2.new(1, -94, 0, 18)
-    name.Position = UDim2.new(0, 10, 0, 8)
-    name.TextColor3 = Color3.fromRGB(245, 245, 247)
-    name.Font = Enum.Font.GothamBold
-    name.TextSize = 13
-    name.TextXAlignment = Enum.TextXAlignment.Left
-    name.BackgroundTransparency = 1
-
-    local author = Instance.new("TextLabel", card)
-    author.Name = "PluginMeta"
-    author.Text = (p.author and p.author.name or "Unknown") .. " • " .. (p.date and p.date:sub(1, 10) or "N/A")
-    author.Size = UDim2.new(1, -94, 0, 16)
-    author.Position = UDim2.new(0, 10, 0, 28)
-    author.TextColor3 = Color3.fromRGB(158, 158, 162)
-    author.Font = Enum.Font.Gotham
-    author.TextSize = 11
-    author.TextXAlignment = Enum.TextXAlignment.Left
-    author.BackgroundTransparency = 1
-
-    local gb = Instance.new("TextButton", card)
-    gb.Name = "gb"
-    gb.Size = UDim2.new(0, 42, 0, 24)
-    gb.Position = UDim2.new(1, -48, 0.5, -12)
-    gb.Font = Enum.Font.GothamBold
-    gb.TextSize = 10
-    gb.BorderSizePixel = 0
-    gb.Active = true
-    Instance.new("UICorner", gb).CornerRadius = UDim.new(0, 4)
-
-    local db = Instance.new("TextButton", card)
-    db.Name = "db"
-    db.Size = UDim2.new(0, 24, 0, 24)
-    db.Position = UDim2.new(1, -78, 0.5, -12)
-    db.BackgroundColor3 = Color3.fromRGB(44, 44, 48)
-    db.Text = "×"
-    db.TextColor3 = Color3.fromRGB(158, 158, 162)
-    db.Font = Enum.Font.GothamBold
-    db.TextSize = 16
-    db.BorderSizePixel = 0
-    db.Active = true
-    Instance.new("UICorner", db).CornerRadius = UDim.new(0, 4)
-
-    card.MouseButton1Click:Connect(function() showInfo(p) end)
-    gb.MouseButton1Click:Connect(function()
-        if not gb:GetAttribute("got") then downloadPlugin(p) end
+    if wide then return end
+    details.Visible = true
+    details.Position = UDim2.new(1, 0, 0, BAR)
+    animate(details, SLIDE, { Position = UDim2.new(0, 0, 0, BAR) })
+    -- Hidden once covered, so nothing underneath can be pressed.
+    task.delay(SLIDE.Time, function()
+        if ticket == detailsTicket and current and not wide then listView.Visible = false end
     end)
-    db.MouseButton1Click:Connect(function() remPlugin(p) end)
-
-    connectHover(card, Color3.fromRGB(32, 32, 36), Color3.fromRGB(38, 38, 42))
-    connectInstallHover(gb)
-    connectHover(db, Color3.fromRGB(44, 44, 48), Color3.fromRGB(64, 44, 44))
-
-    return { plugin = p, frame = card, gb = gb, db = db }
 end
 
-local function showCard(p, order)
-    local card = cards[p.id]
-    if not card then
-        card = makeCard(p)
-        cards[p.id] = card
+local function closeDetails()
+    if not current or wide then return end
+    current = nil
+    detailsTicket = detailsTicket + 1
+    local ticket = detailsTicket
+    listView.Visible = true
+    if installedOnly then refreshList(true) end
+    animate(details, SLIDE, { Position = UDim2.new(1, 0, 0, BAR) })
+    task.delay(SLIDE.Time, function()
+        if ticket == detailsTicket and not wide then details.Visible = false end
+    end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Installing
+---------------------------------------------------------------------------------------------------
+
+-- The store can be used before Infinite Yield finishes loading, so wait for it here. A plugin added
+-- halfway through would be loaded a second time when Infinite Yield reads its list.
+local function waitForInfiniteYield()
+    local deadline = os.clock() + IY_WAIT
+    while (iyLoading or not iyAdd()) and os.clock() < deadline do
+        -- Running, but out of reach: this executor gives every script its own globals.
+        if not iyLoading and (IY_LOADED or genv.IY_LOADED) and not iyAdd() then break end
+        task.wait(0.1)
     end
-    updateCard(card)
-    card.frame.LayoutOrder = order
-    card.frame.Visible = true
-    card.frame.Parent = scrl
+    return iyAdd()
 end
 
--- Cards are reused between searches, and only created as they approach the viewport, within a per-frame time budget.
-local shown, rendered, rendering, drawTicket = {}, 0, false, 0
-
-local function neededCards()
-    local rows = math.ceil((scrl.CanvasPosition.Y + VIEW_HEIGHT) / ROW_HEIGHT) + BUFFER_ROWS
-    return math.min(#shown, rows * 2)
-end
-
-local function renderCards()
-    if rendering then return end
-    rendering = true
-    local ticket = drawTicket
-    local frameStart = os.clock()
-    while drawTicket == ticket and gui.Parent and rendered < neededCards() do
-        rendered = rendered + 1
-        pcall(showCard, shown[rendered], rendered)
-        if os.clock() - frameStart > FRAME_BUDGET then
-            task.wait()
-            frameStart = os.clock()
-        end
-    end
-    if drawTicket == ticket then rendering = false end
-end
-
-local function drawList(list)
-    drawTicket = drawTicket + 1
-    shown, rendered, rendering = list, 0, false
-    for _, card in pairs(cards) do
-        card.frame.Visible = false
-    end
-    scrl.CanvasSize = UDim2.new(0, 0, 0, math.max(0, math.ceil(#list / 2) * ROW_HEIGHT - 8))
-    task.spawn(renderCards)
-end
-
-scrl:GetPropertyChangedSignal("CanvasPosition"):Connect(renderCards)
-
-local function applySearch()
-    local query = box.Text:lower()
-    if query == "" then
-        drawList(all)
+local function register(p, files)
+    local add = waitForInfiniteYield()
+    if not add then
+        say("Saved. In Infinite Yield, run: addplugin " .. files[1].name)
         return
     end
-    local matched = {}
-    for _, p in ipairs(all) do
-        if p._search:find(query, 1, true) then
-            table.insert(matched, p)
-        end
+    local broken
+    for _, file in ipairs(files) do
+        -- Taken out first: Infinite Yield refuses a name it already lists, which would keep the old code.
+        local drop = iyDelete()
+        local listed = iyPlugins()
+        if drop and (not listed or table.find(listed, file.name)) then pcall(drop, file.name) end
+        local ok = pcall(add, file.name)
+        listed = iyPlugins()
+        if not ok or (listed and not table.find(listed, file.name)) then broken = file.name end
     end
-    drawList(matched)
-end
-
-local function setPlugins(raw)
-    local ok, list = pcall(function()
-        local plugins = HS:JSONDecode(raw).plugins
-        for _, p in ipairs(plugins) do
-            preparePlugin(p)
-        end
-        -- ISO 8601 dates in a single timezone sort correctly as strings
-        table.sort(plugins, function(x, y) return (x.date or "") > (y.date or "") end)
-        return plugins
-    end)
-    if not ok then return false end
-    for _, card in pairs(cards) do
-        card.frame:Destroy()
-    end
-    all, cards = list, {}
-    return true
-end
-
-local function openStore()
-    splash:Destroy()
-    playAnim(window, true)
-    applySearch()
-end
-
--- Open instantly from the cached directory when there is one, then refresh it.
-task.spawn(function()
-    local cached
-    if isfile and readfile then
-        pcall(function()
-            if isfile(CACHE_FILE) then cached = readfile(CACHE_FILE) end
-        end)
-    end
-    local opened = cached ~= nil and setPlugins(cached)
-    if opened then
-        openStore()
+    if broken then
+        say("Saved, but Infinite Yield could not load " .. broken .. ". The plugin may be outdated.")
     else
-        TS:Create(fill, TweenInfo.new(5, Enum.EasingStyle.Linear), { Size = UDim2.new(0.8, 0, 1, 0) }):Play()
+        say(p._title .. " is installed and ready to use.")
     end
+end
 
-    local ok, raw = pcall(function() return game:HttpGet(API .. "/data/plugins.json") end)
-    if not gui.Parent or (opened and raw == cached) then return end
-    if ok and setPlugins(raw) then
-        if opened then applySearch() else openStore() end
-        if writefile then pcall(writefile, CACHE_FILE, raw) end
-    elseif not opened then
-        splashStatus.Text = "Synchronization failed."
+function install(p)
+    if not p or busy[p.id] then return end
+    if not writefile then
+        say("Your executor cannot save files, so plugins can't be installed.")
+        return
+    end
+    busy[p.id], failed[p.id] = true, nil
+    refreshStates()
+    task.spawn(function()
+        -- Everything is downloaded before anything is written, so a failure leaves no half install.
+        local bodies, problem = {}, nil
+        for i, file in ipairs(p._files) do
+            bodies[i], problem = fetchPluginFile(file)
+            if not bodies[i] then break end
+        end
+        if #bodies == #p._files then
+            problem = nil
+            for i, file in ipairs(p._files) do
+                local ok, err = pcall(writefile, file.name, bodies[i])
+                if not ok then
+                    problem = tostring(err)
+                    break
+                end
+                owners[file.name:lower()] = p.id
+            end
+            writeJson(OWNERS_FILE, owners)
+        end
+
+        busy[p.id] = nil
+        failed[p.id] = problem and true or nil
+        if gui.Parent then refreshStates() end
+        if problem then
+            warn("[Plugin Store] " .. p._title .. ": " .. problem)
+            say("Could not install " .. p._title .. ". Check your connection and try again.")
+        else
+            register(p, p._files)
+        end
+    end)
+end
+
+function remove(p)
+    if not p or not delfile or busy[p.id] then return end
+    local drop = iyDelete()
+    local kept = false
+    for _, file in ipairs(p._files) do
+        if drop then pcall(drop, file.name) end
+        pcall(delfile, file.name)
+        disk[file.name] = nil
+        if onDisk(file.name) then
+            kept = true
+        else
+            owners[file.name:lower()] = nil
+        end
+    end
+    writeJson(OWNERS_FILE, owners)
+    refreshStates()
+    if installedOnly and (wide or not current) then refreshList(true) end
+    if kept then
+        say("Your executor did not delete " .. p._title .. ".")
+    elseif drop then
+        say(p._title .. " was removed.")
+    else
+        say(p._title .. " was deleted. Its commands stay until you rejoin.")
+    end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Controls
+---------------------------------------------------------------------------------------------------
+
+local function close()
+    showWindow(false, function() gui:Destroy() end)
+end
+
+closeBtn.MouseButton1Click:Connect(close)
+splashClose.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    showWindow(false, function() openBtn.Visible = true end)
+end)
+openBtn.MouseButton1Click:Connect(function()
+    if openBtnDragged() then return end
+    openBtn.Visible = false
+    refreshStates() -- Files may have changed while the store was away.
+    showWindow(true)
+end)
+
+backBtn.MouseButton1Click:Connect(closeDetails)
+mainBtn.MouseButton1Click:Connect(function()
+    if not current or busy[current.id] then return end
+    if stateOf(current) == "got" then remove(current) else install(current) end
+end)
+copyBtn.MouseButton1Click:Connect(function()
+    if not current then return end
+    local url = SITE .. "/#" .. current.id
+    local put = setclipboard or toclipboard
+    if put and pcall(put, url) then
+        say("Link copied.")
+    else
+        say(url)
     end
 end)
 
-close.MouseButton1Click:Connect(function()
-    playAnim(window, false, function() gui:Destroy() end)
+allTab.MouseButton1Click:Connect(function()
+    installedOnly = false
+    styleTabs()
+    refreshList()
 end)
-
-min.MouseButton1Click:Connect(function()
-    playAnim(window, false, function() openBtn.Visible = true end)
+installedTab.MouseButton1Click:Connect(function()
+    installedOnly = true
+    disk = {}
+    styleTabs()
+    refreshList()
 end)
-
-installBtn.MouseButton1Click:Connect(function()
-    if cur then downloadPlugin(cur) end
+sortTab.MouseButton1Click:Connect(function()
+    sortIndex = sortIndex % #SORTS + 1
+    styleTabs()
+    refreshList()
 end)
-
-backBtn.MouseButton1Click:Connect(function()
-    playAnim(details, false)
+emptyBtn.MouseButton1Click:Connect(function()
+    installedOnly = false
+    searchBox.Text = ""
+    styleTabs()
+    refreshList()
 end)
 
 local searchTicket = 0
-box:GetPropertyChangedSignal("Text"):Connect(function()
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
     searchTicket = searchTicket + 1
     local ticket = searchTicket
     task.delay(0.08, function()
-        if ticket ~= searchTicket or not gui.Parent then return end
-        scrl.CanvasPosition = Vector2.new(0, 0)
-        applySearch()
+        if ticket == searchTicket and gui.Parent then refreshList() end
     end)
 end)
+
+---------------------------------------------------------------------------------------------------
+-- Start
+---------------------------------------------------------------------------------------------------
+
+local function openStore()
+    splash:Destroy()
+    styleTabs()
+    refreshList()
+    if wide then openDetails(shown[1]) end
+    showWindow(true)
+end
+
+-- Swaps in a newer catalogue without moving what the user is looking at.
+local function updateStore(raw)
+    local known, before = {}, #all
+    for _, p in ipairs(all) do known[p.id] = true end
+    if not setCatalogue(raw) then return false end
+    local added = 0
+    for _, p in ipairs(all) do
+        if not known[p.id] then added = added + 1 end
+        if current and current.id == p.id then current = p end
+    end
+    refreshList(true)
+    updateDetails()
+    if before > 0 and added > 0 then say(plural(added, "new plugin") .. " since your last visit.") end
+    return true
+end
+
+-- Opens instantly from the saved catalogue when there is one, then refreshes it.
+local function start()
+    local cached
+    pcall(function()
+        if isfile(CACHE_FILE) then cached = readfile(CACHE_FILE) end
+    end)
+    local opened = cached ~= nil and setCatalogue(cached)
+    if opened then openStore() end
+
+    while gui.Parent do
+        if not opened then
+            splashStatus.Text = "Loading the catalogue..."
+            splashBar.Visible, splashRetry.Visible, splashClose.Visible = true, false, false
+            splashFill.Size = UDim2.new(0, 0, 1, 0)
+            TweenService:Create(splashFill, TweenInfo.new(5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(0.9, 0, 1, 0) }):Play()
+        end
+
+        local raw = fetch(SITE .. "/data/plugins.json")
+        if not gui.Parent or (opened and raw == cached) then return end
+        local ok
+        if opened then
+            ok = raw ~= nil and updateStore(raw)
+            if not ok then say("Could not check for new plugins. Showing the saved list.") end
+        else
+            ok = raw ~= nil and setCatalogue(raw)
+            if ok then openStore() end
+        end
+        if ok and writefile then pcall(writefile, CACHE_FILE, raw) end
+        if ok or opened then return end
+
+        splashStatus.Text = "The catalogue could not be loaded."
+        splashBar.Visible, splashRetry.Visible, splashClose.Visible = false, true, true
+        splashRetry.MouseButton1Click:Wait()
+    end
+end
+
+task.spawn(start)

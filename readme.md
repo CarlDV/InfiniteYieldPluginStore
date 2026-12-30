@@ -10,6 +10,10 @@ An unofficial directory and workspace for Infinite Yield plugins.
 ## Features
 - **Plugin Hub:** Browse community plugins synced directly from the Infinite Yield Discord server, as a 3D scene and as a searchable catalogue.
 - **Plugin Maker:** A visual editor built with Monaco for writing and exporting plugins. It can also open and remix existing ones.
+- **In-game Store:** Search, sort, install and remove plugins without leaving Roblox. Run this once, then type `;iystore`:
+  ```lua
+  loadstring(game:HttpGet("https://iyplugins.pages.dev/lua/pluginsetup.lua"))()
+  ```
 - **Developer API:** Lightweight JSON endpoints for fetching catalog data in Luau.
 
 ## Adding Plugins
@@ -26,7 +30,10 @@ The site is plain HTML, CSS and JavaScript modules. There is no build step.
 - `/js/home.js`, `/js/authors.js`, `/js/docs.js`, `/js/plugin-dialog.js`: Page controllers and the plugin window.
 - `/assets`: Icons and videos.
 - `/data`: JSON databases (plugins.json, api.json).
-- `/lua`: Standalone Lua scripts and setup files.
+- `/loader.lua`: The in-game store. Installs, replaces and removes plugins, and starts Infinite Yield when needed.
+- `/lua`: `pluginsetup.lua` adds the store to Infinite Yield as `;iystore`. `pluginmaker.lua` is an in-game plugin maker.
+- `/oldloader.lua`: The previous in-game store, kept for reference.
+- `/404.html`: Makes missing files answer with a real 404, so scripts never save a web page as a plugin.
 - `/plugins`: Raw plugin files.
 
 To run it locally, serve the folder, for example with `python -m http.server`, and open the address it prints.

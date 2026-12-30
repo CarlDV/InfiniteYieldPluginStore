@@ -132,6 +132,11 @@ local function pluginFile(pluginObj)
     end
 end
 
+-- Infinite Yield only opens names that end in a lower case ".iy".
+local function localName(file)
+    return file.filename:gsub("%.%w+$", "") .. ".iy"
+end
+
 local function installPlugin(pluginObj)
     if not writefile then
         warn("Your executor does not support writefile.")
@@ -146,13 +151,14 @@ local function installPlugin(pluginObj)
         return game:HttpGet(downloadUrl)
     end)
 
-    if success then
-        writefile(file.filename, content)
+    -- A web page instead of code means the file is missing.
+    if success and not content:find("^%s*&lt;") then
+        writefile(localName(file), content)
 
         -- Register with Infinite Yield runtime
         local addFn = addPlugin or (shared and shared.addPlugin)
         if addFn then
-            pcall(function() addFn(file.filename) end)
+            pcall(function() addFn(localName(file)) end)
         end
         return true
     end
@@ -162,7 +168,7 @@ end</code></pre>
       </section>
       <section id="autoload">
         <h2>Autoloading</h2>
-        <p>Register every <code>.iy</code> and <code>.lua</code> file in the workspace folder that Infinite Yield does not already know.</p>
+        <p>Register every <code>.iy</code> file in the workspace folder that Infinite Yield does not already know. It does not open <code>.lua</code> files, so rename those to <code>.iy</code> first.</p>
         <figure class="code">
           <figcaption><span>Load everything in the workspace</span><button class="code__copy" type="button" data-copy="code">Copy</button></figcaption>
           <pre tabindex="0"><code data-lua>local function autoloadPlugins()
@@ -175,7 +181,7 @@ end</code></pre>
     if not addFn then return end
 
     for _, filePath in ipairs(listfiles("")) do
-        local fileName = filePath:match("([^/\\]+%.iy)$") or filePath:match("([^/\\]+%.lua)$")
+        local fileName = filePath:match("([^/\\]+%.iy)$")
 
         if fileName and
            fileName:lower() ~= "iy_fe.iy" and
@@ -202,6 +208,11 @@ local function pluginFile(pluginObj)
     end
 end
 
+-- Infinite Yield only opens names that end in a lower case ".iy".
+local function localName(file)
+    return file.filename:gsub("%.%w+$", "") .. ".iy"
+end
+
 local function deletePluginFile(pluginObj)
     if not delfile then
         warn("Your executor does not support deleting files.")
@@ -215,13 +226,13 @@ local function deletePluginFile(pluginObj)
     local deleteFn = deletePlugin or (shared and shared.deletePlugin)
     if deleteFn then
         pcall(function()
-            deleteFn(file.filename)
+            deleteFn(localName(file))
         end)
     end
 
     -- Remove from local disk
     local success = pcall(function()
-        delfile(file.filename)
+        delfile(localName(file))
     end)
     return success
 end</code></pre>
@@ -240,6 +251,11 @@ local function pluginFile(pluginObj)
     for _, file in ipairs(pluginObj.files or {}) do
         if file.is_plugin then return file end
     end
+end
+
+-- Infinite Yield only opens names that end in a lower case ".iy".
+local function localName(file)
+    return file.filename:gsub("%.%w+$", "") .. ".iy"
 end
 
 local PluginManager = {}
@@ -279,17 +295,17 @@ function PluginManager:install(pluginId)
     local success, content = pcall(function()
         return game:HttpGet(BASE_URL .. "/" .. file.url)
     end)
-    if not success then return false, "Download failed." end
+    if not success or content:find("^%s*&lt;") then return false, "Download failed." end
 
     if writefile then
-        writefile(file.filename, content)
+        writefile(localName(file), content)
     else
         return false, "writefile is unsupported."
     end
 
     local addFn = addPlugin or (shared and shared.addPlugin)
     if addFn then
-        pcall(function() addFn(file.filename) end)
+        pcall(function() addFn(localName(file)) end)
     end
     return true, "Successfully installed."
 end
@@ -309,11 +325,11 @@ function PluginManager:uninstall(pluginId)
 
     local deleteFn = deletePlugin or (shared and shared.deletePlugin)
     if deleteFn then
-        pcall(function() deleteFn(file.filename) end)
+        pcall(function() deleteFn(localName(file)) end)
     end
 
     if delfile then
-        local success = pcall(function() delfile(file.filename) end)
+        local success = pcall(function() delfile(localName(file)) end)
         return success, success and "Deleted local file." or "Failed to delete file."
     end
     return false, "delfile is unsupported."
@@ -325,7 +341,7 @@ function PluginManager:autoload()
     if not addFn then return end
 
     for _, filePath in ipairs(listfiles("")) do
-        local fileName = filePath:match("([^/\\]+%.iy)$") or filePath:match("([^/\\]+%.lua)$")
+        local fileName = filePath:match("([^/\\]+%.iy)$")
         if fileName and
            fileName:lower() ~= "iy_fe.iy" and
            not isfolder(fileName) and

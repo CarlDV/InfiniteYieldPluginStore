@@ -149,7 +149,9 @@ export function installScript(plugin) {
 ${files.map(file => `    [${file.name}] = ${file.url},`).join('\n')}
 }
 for name, url in pairs(plugins) do
-    writefile(name, game:HttpGet(url))
+    local code = game:HttpGet(url)
+    assert(not code:find("^%s*<"), name .. " could not be downloaded")
+    writefile(name, code)
 end
 
 local env = getgenv and getgenv() or _G
@@ -158,7 +160,9 @@ local function findAdd()
 end
 local function addAll()
     local add = findAdd()
+    local drop = deletePlugin or env.deletePlugin or (shared and shared.deletePlugin)
     for name in pairs(plugins) do
+        if add and drop then pcall(drop, name) end
         if add then add(name) else warn("Saved. In Infinite Yield, run: addplugin " .. name) end
     end
 end
