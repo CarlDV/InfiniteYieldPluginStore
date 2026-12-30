@@ -1,0 +1,652 @@
+local function addCase(aliases, func)
+    if type(aliases) == "string" then
+        SpecialPlayerCases[aliases] = func
+    elseif type(aliases) == "table" then
+        for _, alias in ipairs(aliases) do
+            SpecialPlayerCases[alias] = func
+        end
+    end
+end
+
+local function readHiddenProp(inst, prop)
+    local ok, val = pcall(function()
+        if gethidden then
+            return gethidden(inst, prop)
+        end
+        return inst[prop]
+    end)
+    if ok then
+        return val
+    end
+    return nil
+end
+
+local function getCharacterColor(char)
+    if not char then return nil end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        local desc = hum:FindFirstChildOfClass("HumanoidDescription")
+        if desc then
+            return desc.HeadColor
+        end
+    end
+    local bodyColors = char:FindFirstChildOfClass("BodyColors")
+    if bodyColors then
+        return bodyColors.HeadColor3
+    end
+    local head = char:FindFirstChild("Head")
+    if head and head:IsA("BasePart") then
+        return head.Color
+    end
+    if char.PrimaryPart then
+        return char.PrimaryPart.Color
+    end
+    return nil
+end
+
+local function isColorSimilar(c1, c2, threshold)
+    local dr = c1.R - c2.R
+    local dg = c1.G - c2.G
+    local db = c1.B - c2.B
+    return math.sqrt(dr * dr + dg * dg + db * db) <= threshold
+end
+
+local function parseTargetColor(input)
+    local hex = input:match("^#?([0-9a-fA-F]{6})$")
+    if hex then
+        local ok, col = pcall(Color3.fromHex, "#" .. hex)
+        if ok then return col end
+    end
+
+    local r, g, b = input:match("^(%d+)[,%s]+(%d+)[,%s]+(%d+)$")
+    if r and g and b then
+        return Color3.fromRGB(
+            math.clamp(tonumber(r), 0, 255),
+            math.clamp(tonumber(g), 0, 255),
+            math.clamp(tonumber(b), 0, 255)
+        )
+    end
+
+    for i = 1, 1032 do
+        local bc = BrickColor.new(i)
+        if bc.Name:lower() == input:lower() then
+            return bc.Color
+        end
+    end
+
+    return nil
+end
+
+local function getPlayerOverheadStrings(plr)
+    local texts = { plr.Name, plr.DisplayName }
+    local char = plr.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum and hum.DisplayName ~= "" then
+            table.insert(texts, hum.DisplayName)
+        end
+        local head = char:FindFirstChild("Head")
+        if head then
+            for _, obj in ipairs(head:GetDescendants()) do
+                if (obj:IsA("TextLabel") or obj:IsA("TextBox")) and obj.Text ~= "" then
+                    table.insert(texts, obj.Text)
+                end
+            end
+        end
+        for _, acc in ipairs(char:GetChildren()) do
+            if acc:IsA("Accessory") then
+                table.insert(texts, acc.Name)
+            end
+        end
+    end
+    return texts
+end
+
+local function countryCodeToFlag(code)
+    code = code:upper()
+    if #code ~= 2 or not code:match("^[A-Z][A-Z]$") then
+        return nil
+    end
+    local b1, b2 = code:byte(1, 2)
+    return utf8.char(127397 + b1) .. utf8.char(127397 + b2)
+end
+
+local function hasRegionalFlag(text)
+    local prev = nil
+    for _, cp in utf8.codes(text) do
+        if prev and prev >= 127462 and prev <= 127487 and cp >= 127462 and cp <= 127487 then
+            return true
+        end
+        prev = cp
+    end
+    return false
+end
+
+local function checkStaffByIY(plr, mode)
+    local isCreator = false
+    if game.CreatorType == Enum.CreatorType.User then
+        isCreator = (plr.UserId == game.CreatorId)
+    elseif game.CreatorType == Enum.CreatorType.Group then
+        local ok, rank = pcall(plr.GetRankInGroup, plr, game.CreatorId)
+        if ok and rank == 255 then
+            isCreator = true
+        end
+    end
+
+    if mode == "creators" then
+        return isCreator
+    end
+
+    if isCreator then
+        return true
+    end
+
+    if type(getStaffRole) == "function" then
+        local ok, res = pcall(getStaffRole, plr)
+        if ok and type(res) == "table" and res.Staff then
+            return true
+        end
+    end
+
+    local okRbx, isRbx = pcall(plr.IsInGroup, plr, 1200769)
+    if okRbx and isRbx then
+        return true
+    end
+
+    if game.CreatorType == Enum.CreatorType.Group then
+        local okRole, roleName = pcall(plr.GetRoleInGroup, plr, game.CreatorId)
+        if okRole and type(roleName) == "string" then
+            local lowRole = roleName:lower()
+            local list = type(staffRoles) == "table" and staffRoles or { "mod", "admin", "staff", "dev", "founder", "owner", "supervis", "manager", "management", "executive", "president", "chairman", "chairwoman", "chairperson", "director" }
+            for _, kw in ipairs(list) do
+                if lowRole:find(kw, 1, true) then
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+local function areDescriptionsMatching(d1, d2)
+    if not d1 or not d2 then return false end
+    return d1.HeadColor == d2.HeadColor
+        and d1.TorsoColor == d2.TorsoColor
+        and d1.Shirt == d2.Shirt
+        and d1.Pants == d2.Pants
+        and d1.GraphicTShirt == d2.GraphicTShirt
+        and d1.Face == d2.Face
+        and d1.HairAccessory == d2.HairAccessory
+        and d1.HatAccessory == d2.HatAccessory
+end
+---
+local Plugin = {
+    ["PluginName"] = "Custom Player Cases",
+    ["PluginDescription"] = "Custom SpecialPlayerCases selectors using IY 6.5 globals",
+    ["Commands"] = {
+        ["customcases"] = {
+            ["ListName"] = "customcases / ccases",
+            ["Description"] = "Shows available custom SpecialPlayerCases selectors",
+            ["Aliases"] = { "ccases" },
+            ["Function"] = function(args, speaker)
+                notify("Custom Cases", "verified, premium, sub, agechecked, noagecheck, age>N, country:XX, vr, followers, blacks, color:VAL[:THR], gay, flags, flag:XX, role:NAME, friendgroups, creators, staff, loading, connected, mat:NAME, clones:QUERY, paused")
+            end
+        }
+    }
+}
+
+addCase({ "verified", "badge" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.HasVerifiedBadge then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "premium", "prem" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.MembershipType ~= Enum.MembershipType.None then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "nopremium", "nonprem" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.MembershipType == Enum.MembershipType.None then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "sub", "subscription", "rbxsub" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        local ok, hasSub = pcall(function() return plr.HasRobloxSubscription end)
+        if ok and hasSub then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "agechecked", "ageok" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.AgeChecked == Enum.AgeCheckStatus.Checked then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "noagecheck", "noage" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.AgeChecked ~= Enum.AgeCheckStatus.Checked then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "age>(%d+)", "old(%d+)" }, function(speaker, args)
+    local returns = {}
+    local minAge = tonumber(args[1])
+    if not minAge then return returns end
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr.AccountAge >= minAge then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "country:(.+)", "region:(.+)" }, function(speaker, args)
+    local returns = {}
+    local target = args[1]
+    if not target or target == "" then
+        notify("Country Selector", "Specify a 2-letter country code (e.g. country:kz)")
+        return returns
+    end
+    local upperTarget = target:upper()
+    for _, plr in pairs(Players:GetPlayers()) do
+        local code = readHiddenProp(plr, "CountryRegionCodeReplicate")
+        if type(code) == "string" and code:upper() == upperTarget then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "vr" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        local vrEnabled = readHiddenProp(plr, "VREnabled")
+        local vrDevice = readHiddenProp(plr, "VRDevice")
+        if vrEnabled == true or (type(vrDevice) == "string" and vrDevice ~= "") then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "followers", "joined" }, function(speaker)
+    local returns = {}
+    local expFollowId = 0
+    if ExperienceService then
+        local ok, id = pcall(function() return ExperienceService:GetFollowUserId() end)
+        if ok and type(id) == "number" then
+            expFollowId = id
+        end
+    end
+    for _, plr in pairs(Players:GetPlayers()) do
+        local followId = plr.FollowUserId
+        if followId == 0 then
+            followId = readHiddenProp(plr, "FollowUserIdReplicated") or 0
+        end
+        if followId > 0 or (plr == Players.LocalPlayer and expFollowId > 0) then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+---
+addCase({ "blacks", "dark", "brown", "nigga", "niggas", "nigga's", "nigger", "niggers", "nigger's" }, function(speaker)
+    local returns = {}
+    local brownRef = Color3.fromRGB(105, 64, 40)
+    for _, plr in pairs(Players:GetPlayers()) do
+        local targetColor = getCharacterColor(plr.Character)
+        if targetColor then
+            local brightness = (targetColor.R * 0.299) + (targetColor.G * 0.587) + (targetColor.B * 0.114)
+            local isDark = brightness <= 0.28
+            local isBrown = isColorSimilar(targetColor, brownRef, 0.35)
+            if isDark or isBrown then
+                table.insert(returns, plr)
+            end
+        end
+    end
+    return returns
+end)
+
+addCase({ "color:(.+)", "col:(.+)", "c:(.+)" }, function(speaker, args)
+    local returns = {}
+    local rawInput = args[1]
+    if not rawInput or rawInput == "" then
+        notify("Color Selector", "Specify a color: color:HEX, color:R,G,B or color:BrickColor")
+        return returns
+    end
+
+    local colorPart, thresholdPart = rawInput:match("^([^:]+):([%d%.]+)$")
+    local threshold = 0.35
+
+    if colorPart and thresholdPart then
+        local parsedThreshold = tonumber(thresholdPart)
+        if not parsedThreshold then
+            notify("Color Selector", "Invalid threshold number: " .. tostring(thresholdPart))
+            return returns
+        end
+        threshold = math.clamp(parsedThreshold, 0, 1.75)
+    else
+        colorPart = rawInput
+    end
+
+    local refColor = parseTargetColor(colorPart)
+    if not refColor then
+        notify("Color Selector", "Unknown color format: " .. tostring(colorPart))
+        return returns
+    end
+
+    for _, plr in pairs(Players:GetPlayers()) do
+        local targetColor = getCharacterColor(plr.Character)
+        if targetColor and isColorSimilar(targetColor, refColor, threshold) then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "gay", "pride", "lgbt" }, function(speaker)
+    local returns = {}
+    local prideIcons = { "🏳️‍🌈", "🏳️‍⚧️", "🌈" }
+    local prideWords = { "pride", "lgbt", "trans", "gay", "lesbian", "bi", "bisexual", "queer", "pansexual", "nonbinary", "femboy" }
+
+    for _, plr in pairs(Players:GetPlayers()) do
+        local texts = getPlayerOverheadStrings(plr)
+        local matched = false
+        for _, txt in ipairs(texts) do
+            for _, icon in ipairs(prideIcons) do
+                if txt:find(icon, 1, true) then
+                    matched = true
+                    break
+                end
+            end
+            if not matched then
+                local low = txt:lower()
+                for _, word in ipairs(prideWords) do
+                    if low:find("%f[%a]" .. word .. "%f[%A]") then
+                        matched = true
+                        break
+                    end
+                end
+            end
+            if matched then break end
+        end
+        if matched then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "flags" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        local texts = getPlayerOverheadStrings(plr)
+        for _, txt in ipairs(texts) do
+            if hasRegionalFlag(txt) then
+                table.insert(returns, plr)
+                break
+            end
+        end
+    end
+    return returns
+end)
+
+addCase({ "flag:(.+)", "f:(.+)" }, function(speaker, args)
+    local returns = {}
+    local rawFlag = args[1]
+    if not rawFlag or rawFlag == "" then
+        notify("Flag Selector", "Provide a 2-letter country code (e.g. flag:kz) or flag emoji.")
+        return returns
+    end
+
+    local targetFlag = countryCodeToFlag(rawFlag) or rawFlag
+    if not hasRegionalFlag(targetFlag) then
+        notify("Flag Selector", "Invalid country code or flag: " .. tostring(rawFlag))
+        return returns
+    end
+
+    for _, plr in pairs(Players:GetPlayers()) do
+        local texts = getPlayerOverheadStrings(plr)
+        for _, txt in ipairs(texts) do
+            if txt:find(targetFlag, 1, true) then
+                table.insert(returns, plr)
+                break
+            end
+        end
+    end
+    return returns
+end)
+
+addCase({ "role:(.+)", "r:(.+)" }, function(speaker, args)
+    local returns = {}
+    local targetRole = args[1]
+    if not targetRole or targetRole == "" then
+        notify("Role Selector", "Specify a role name (e.g. role:moderator)")
+        return returns
+    end
+    if game.CreatorType ~= Enum.CreatorType.Group then
+        notify("Role Selector", "Game is not owned by a Group")
+        return returns
+    end
+
+    local lowTarget = targetRole:lower()
+    for _, plr in pairs(Players:GetPlayers()) do
+        local ok, role = pcall(plr.GetRoleInGroup, plr, game.CreatorId)
+        if ok and type(role) == "string" and role:lower():find(lowTarget, 1, true) then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "friendgroups", "fgroups" }, function(speaker)
+    local returns = {}
+    local plrs = Players:GetPlayers()
+    local grouped = {}
+
+    for i = 1, #plrs do
+        for j = i + 1, #plrs do
+            local p1 = plrs[i]
+            local p2 = plrs[j]
+            local ok, isFriend = pcall(function()
+                return p1:IsFriendsWithAsync(p2.UserId)
+            end)
+            if ok and isFriend then
+                grouped[p1] = true
+                grouped[p2] = true
+            end
+        end
+    end
+
+    for _, plr in ipairs(plrs) do
+        if grouped[plr] then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "creators", "owner" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if checkStaffByIY(plr, "creators") then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "devs", "mods", "admins", "staff" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if checkStaffByIY(plr, "staff") then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "loading", "unloaded" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        local ok, presence = pcall(function() return plr.Presence end)
+        if ok and presence == Enum.PlayerPresence.Loading then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "connected", "loaded" }, function(speaker)
+    local returns = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        local ok, presence = pcall(function() return plr.Presence end)
+        if ok and presence == Enum.PlayerPresence.Connected then
+            table.insert(returns, plr)
+        end
+    end
+    return returns
+end)
+
+addCase({ "mat:(.+)", "material:(.+)" }, function(speaker, args)
+    local returns = {}
+    local rawMat = args[1]
+    if not rawMat or rawMat == "" then
+        notify("Material Selector", "Specify a material name (e.g. mat:neon, mat:forcefield)")
+        return returns
+    end
+
+    local targetMat = nil
+    local lowInput = rawMat:lower()
+    for _, item in ipairs(Enum.Material:GetEnumItems()) do
+        if item.Name:lower() == lowInput then
+            targetMat = item
+            break
+        end
+    end
+
+    if not targetMat then
+        notify("Material Selector", "Unknown material: " .. tostring(rawMat))
+        return returns
+    end
+
+    for _, plr in pairs(Players:GetPlayers()) do
+        local char = plr.Character
+        if char then
+            local part = char:FindFirstChild("Head") or char.PrimaryPart
+            if part and part:IsA("BasePart") and part.Material == targetMat then
+                table.insert(returns, plr)
+            end
+        end
+    end
+    return returns
+end)
+
+addCase({ "clones:(.+)", "clone:(.+)" }, function(speaker, args)
+    local returns = {}
+    local subQuery = args[1]
+    if not subQuery or subQuery == "" then
+        notify("Clones Selector", "Specify a target selector (e.g. clones:me, clones:blacks, clones:mat:ice)")
+        return returns
+    end
+
+    local matchedNames = getPlayer(subQuery, speaker)
+    local targetDescriptions = {}
+    local targetNames = {}
+
+    for _, plrName in ipairs(matchedNames) do
+        local plr = Players:FindFirstChild(plrName)
+        if plr then
+            targetNames[plr.Name:lower()] = true
+            if plr.Character then
+                local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                local desc = hum and hum:FindFirstChildOfClass("HumanoidDescription")
+                if desc then
+                    table.insert(targetDescriptions, desc)
+                end
+            end
+        end
+    end
+
+    if #targetDescriptions == 0 and next(targetNames) == nil then
+        return returns
+    end
+
+    local seenDebugIds = {}
+    local ok, descendants = pcall(game.GetDescendants, game)
+    if not ok then return returns end
+
+    for _, inst in ipairs(descendants) do
+        if inst.Parent ~= nil and inst:IsA("Model") and Players:GetPlayerFromCharacter(inst) == nil then
+            local hum = inst:FindFirstChildWhichIsA("Humanoid")
+            if hum and getRoot(inst) then
+                local debugId = inst:GetDebugId()
+                if not seenDebugIds[debugId] then
+                    local isClone = false
+                    local desc = hum:FindFirstChildOfClass("HumanoidDescription")
+
+                    if desc then
+                        for _, targetDesc in ipairs(targetDescriptions) do
+                            if desc:GetDebugId() == targetDesc:GetDebugId() or areDescriptionsMatching(desc, targetDesc) then
+                                isClone = true
+                                break
+                            end
+                        end
+                    end
+
+                    if not isClone and targetNames[inst.Name:lower()] then
+						isClone = true
+					end
+					
+					if isClone then
+						seenDebugIds[debugId] = true
+						table.insert(returns, inst)
+					end
+				end
+			end
+		end
+	end
+	
+	return returns
+end)
+
+addCase({ "paused", "gameplaypaused" }, function(speaker)
+	local returns = {}
+	for _, plr in pairs(Players:GetPlayers()) do
+		if readHiddenProp(plr, "GameplayPaused") == true then
+			table.insert(returns, plr)
+		end
+	end
+	return returns
+end)
+
+return Plugin

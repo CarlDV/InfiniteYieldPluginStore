@@ -1,8 +1,23 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-26T18:18:46.856941+00:00",
-  "total": 609,
+  "updated_at": "2026-12-30T13:11:42.139990+00:00",
+  "total": 610,
   "plugins": [
+    {
+      "id": "1587814655693430916",
+      "name": "SpecialPlayerCasesPlus",
+      "author": "Agent666_0",
+      "date": "2026-12-30T12:48:34.087000+00:00",
+      "files": [
+        {
+          "filename": "SpecialPlayerCasesPlus.iy",
+          "url": "plugins/1587814655693430916/SpecialPlayerCasesPlus.iy",
+          "size": 20770,
+          "is_plugin": true
+        }
+      ],
+      "loadstring_urls": []
+    },
     {
       "id": "1586073983756013752",
       "name": "V1.1_TapeMeasure",
@@ -1850,7 +1865,7 @@
     {
       "id": "1483565703578779648",
       "name": "TeleportJump",
-      "author": "Games",
+      "author": "Darple",
       "date": "2026-03-17T20:40:27.051000+00:00",
       "files": [
         {
@@ -1865,7 +1880,7 @@
     {
       "id": "1483565529170972864",
       "name": "AutoClicker",
-      "author": "Games",
+      "author": "Darple",
       "date": "2026-03-17T20:39:45.469000+00:00",
       "files": [
         {
@@ -1880,7 +1895,7 @@
     {
       "id": "1483565431674372359",
       "name": "CopyScripts",
-      "author": "Games",
+      "author": "Darple",
       "date": "2026-03-17T20:39:22.224000+00:00",
       "files": [
         {
@@ -3670,7 +3685,7 @@
     {
       "id": "1071697250054578177",
       "name": "yttd",
-      "author": "General Tso Chicken",
+      "author": "pou hacker",
       "date": "2023-02-05T07:42:15.585000+00:00",
       "files": [
         {
@@ -3790,7 +3805,7 @@
     {
       "id": "1054574569312239696",
       "name": "coinflip",
-      "author": "General Tso Chicken",
+      "author": "pou hacker",
       "date": "2022-12-20T01:42:50.372000+00:00",
       "files": [
         {
